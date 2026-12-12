@@ -43,3 +43,11 @@ For a later GPU reconstruction service, expose a local-only job API that accepts
 - Save and reopen a project with an image, a video, a model and edits. Verify source files, address, heights, strokes, masks, visibility and camera restore.
 - Export capture ZIP, JSON, OBJ and PNG; inspect independently. Reject malformed/oversized archives.
 - Repeat pointer and touch controls on a phone. Confirm no asset network upload.
+
+## Semantic inventory
+
+Load a classified SOG file, or click **Load classified demo** to use the bundled JunkShop fixture. Select **Inspect semantic ID** and tap the scene, or choose a known object/part from its metadata. A selected ID is highlighted. Assign a human-readable name, category, species/material, notes, hidden status and optional tint; apply, reset or undo. Object and part IDs have separate namespaces. Part IDs select every Gaussian with that ID; they are not intersected with object IDs. Hiding an object is a multiplicative opacity edit; tint does not restore opacity. The original capture remains unchanged and hidden Gaussians may still be picked by the renderer.
+
+The project manifest has an optional `semanticRecords` array; older version-1 archives still reopen. Replacing a capture clears model-specific annotations and undo history to prevent reuse of incompatible IDs. Export the annotated inventory as CSV (not every unannotated object). The metadata menu is capped at 4,096 entries and editable records at 256. Selection by tapping remains available beyond the metadata list. Semantic annotations are not automatic recognition, geometry extraction, or direct object translation/scale. No automatic tree species or age is inferred.
+
+Validation: run `node --test test/studio-semantic.test.js` for the pure annotation contract. In the browser, load the demo, select an object and part, tint a part, hide its object, toggle semantic edits off/on, undo, then save/reopen a ZIP. Confirm matching IDs and original model, and inspect CSV in a spreadsheet. Repeat on mobile.
