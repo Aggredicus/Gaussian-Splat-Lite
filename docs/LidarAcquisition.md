@@ -40,3 +40,7 @@ The county survey cannot resolve all small garden features, vertical walls, occl
 ## Reconstruction worker status
 
 The separate experimental reconstruction/worker.py is committed as groundwork from the preceding sprint. It is not connected to the browser or validated with actual CUDA training; LiDAR acquisition and coordinate registration take priority. Do not expose it beyond loopback.
+
+## Expansion catalog
+
+See [machine-readable source registry](../lidar/sources.json) for Michigan, neighboring Great Lakes states, nationwide US discovery and Canadian/international sources. Use WESM and USIEI to identify intersecting surveys in any US county, then verify published products and local portals for newer or denser captures. Do not equate a portal's statewide remit with full point-cloud coverage. The catalog records discovery URLs, not automated connectors or verified parcel downloads. Preserve the source metadata fields in the registry alongside each acquisition. Review access terms and fees before downloading or commercial reuse.
