@@ -2,6 +2,9 @@ import { unzipSync, zipSync } from "fflate";
 import {
   GaussianSplatRenderer,
   SplatEdit,
+  SplatEditBlind,
+  SplatEditBlindField,
+  SplatEditRgbaBlendMode,
   SplatEditSdf,
   SplatEditSdfType,
   SplatMesh,
@@ -10,6 +13,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { WebGPURenderer } from "three/webgpu";
+
+import { semanticKey, semanticLabel, semanticOptions, upsertSemanticRecord, validateSemanticRecords } from "./semantic.js";
 
 const $ = (id) => document.getElementById(id);
 const say = (message) => { $("status").textContent = message; };
@@ -54,6 +59,11 @@ scene.add(drawings, masks);
 let grid;
 let model;
 let modelFile;
+let semanticRecords = [];
+let semanticSelection = null;
+let semanticEdits = [];
+let semanticHighlight;
+let pickedIds = {};
 let modelBusy = false;
 let siteAddress = "";
 let media = [];
@@ -136,6 +146,89 @@ function rebuildMasks() {
     masks.add(edit);
   }
 }
+function clearSemanticRender() {
+  for (const edit of semanticEdits) edit.removeFromParent();
+  semanticEdits = [];
+  semanticHighlight?.removeFromParent();
+  semanticHighlight = undefined;
+}
+function rebuildSemantic() {
+  clearSemanticRender();
+  if (!model) return;
+  if ($("showSemantic").checked) {
+    // Color and visibility are independent so a part tint cannot reveal a hidden object.
+    for (const field of ["object_id", "part_id"]) {
+      const entries = semanticRecords.filter(r => r.field === field);
+      const tint = entries.filter(r => r.tint).map(r => new SplatEditBlindField({
+        field, value:r.value, color:new THREE.Color(r.tint),
+      }));
+      const hidden = entries.filter(r => r.hidden).map(r => new SplatEditBlindField({
+        field, value:r.value, opacity:0,
+      }));
+      for (const [fields, mode] of [[tint,SplatEditRgbaBlendMode.SET_RGBA],[hidden,SplatEditRgbaBlendMode.MULTIPLY_RGBA]]) {
+        if (!fields.length) continue;
+        const edit = new SplatEditBlind({fields, rgbaBlendMode:mode});
+        model.add(edit);
+        semanticEdits.push(edit);
+      }
+    }
+  }
+  if (semanticSelection && $("showSemantic").checked) {
+    semanticHighlight = new SplatEditBlind({rgbaBlendMode:SplatEditRgbaBlendMode.ADD_RGBA,fields:[
+      new SplatEditBlindField({field:semanticSelection.field,value:semanticSelection.value,color:{r:.2,g:.2,b:.2}}),
+    ]});
+    model.add(semanticHighlight);
+  }
+}
+function semanticMenu() {
+  const select=$("semanticChoice");
+  select.replaceChildren(new Option("Select an ID",""));
+  const rows=new Map(semanticOptions(model?.splats).map(r=>[semanticKey(r.field,r.value),r]));
+  for (const r of semanticRecords) rows.set(semanticKey(r.field,r.value),r);
+  if (semanticSelection) rows.set(semanticKey(semanticSelection.field,semanticSelection.value),semanticSelection);
+  for (const [key,r] of rows) select.add(new Option(r.field+" · "+r.label+" ("+r.value+")",key));
+  select.value=semanticSelection?semanticKey(semanticSelection.field,semanticSelection.value):"";
+}
+function selectSemantic(field,value) {
+  const key=semanticKey(field,value);
+  const existing=semanticRecords.find(r=>semanticKey(r.field,r.value)===key);
+  semanticSelection={field,value,label:existing?.label??semanticLabel(model?.splats,field,value)};
+  $("semanticField").value=field;
+  $("semanticName").value=semanticSelection.label;
+  $("semanticCategory").value=existing?.category??"Unclassified";
+  $("semanticSpecies").value=existing?.species??"";
+  $("semanticNotes").value=existing?.notes??"";
+  $("semanticHidden").checked=existing?.hidden??false;
+  $("semanticTintEnabled").checked=Boolean(existing?.tint);
+  $("semanticTint").value=existing?.tint??"#9cd37e";
+  $("semanticStatus").textContent=semanticSelection.label+" · "+key;
+  semanticMenu();
+  rebuildSemantic();
+}
+function resetSemanticSelection() {
+  semanticSelection=null;
+  pickedIds={};
+  $("semanticName").value="";
+  $("semanticCategory").value="Unclassified";
+  $("semanticSpecies").value="";
+  $("semanticNotes").value="";
+  $("semanticHidden").checked=false;
+  $("semanticTintEnabled").checked=false;
+  $("semanticStatus").textContent=model?"Tap a classified surface or choose a known ID.":"Load a classified SOG model.";
+  semanticMenu();
+  rebuildSemantic();
+}
+function inspectSemantic(event) {
+  if (!model?.visible) {say("Show a classified capture first");return;}
+  const intersection=hitResult(event,model);
+  if (!intersection) {say("No Gaussian selected");return;}
+  const blind=intersection.object.splats.getSplat(intersection.index,false,true).blind;
+  pickedIds=Object.fromEntries(["object_id","part_id"].filter(f=>Number.isSafeInteger(blind?.[f])&&blind[f]>=0&&blind[f]<=0xffffffff).map(f=>[f,blind[f]]));
+  const field=Object.hasOwn(pickedIds,$("semanticField").value)?$("semanticField").value:Object.keys(pickedIds)[0];
+  if (!field) {say("This Gaussian has no categorical IDs");return;}
+  selectSemantic(field,pickedIds[field]);
+  say(Object.entries(pickedIds).map(([f,v])=>f+": "+semanticLabel(model.splats,f,v)+" ("+v+")").join(" · "));
+}
 function modelTransform() {
   if (!model) return;
   model.scale.setScalar(number("scale",.001,1000,1));
@@ -153,12 +246,16 @@ async function loadModel(file) {
   try {
     next = new SplatMesh({file});
     await next.initialized;
+    clearSemanticRender();
     if (model) { model.removeFromParent(); model.dispose(); }
+    semanticRecords=[];
+    history=[];
     model = next;
     modelFile = file;
     scene.add(model);
     modelTransform();
     rebuildMasks();
+    resetSemanticSelection();
     say("Loaded " + file.name + " · " + model.numSplats + " Gaussians");
     return true;
   } catch (error) {
@@ -181,7 +278,7 @@ function frameModel() {
 }
 function snapshot() {
   history.push({heights:heights(),strokes:structuredClone(strokes),
-    masks:structuredClone(maskSpecs),markers:structuredClone(markers)});
+    masks:structuredClone(maskSpecs),markers:structuredClone(markers),semanticRecords:structuredClone(semanticRecords)});
   if (history.length > 24) history.shift();
 }
 function applyEdits(state) {
@@ -189,15 +286,20 @@ function applyEdits(state) {
   strokes = state.strokes;
   maskSpecs = state.masks;
   markers = state.markers;
+  semanticRecords=state.semanticRecords??[];
   rebuildDrawings();
   rebuildMasks();
+  resetSemanticSelection();
 }
-function hit(event, target) {
+function hitResult(event, target) {
   const rect = renderer.domElement.getBoundingClientRect();
+  camera.updateWorldMatrix(true,false);
+  target.updateWorldMatrix(true,false);
   raycaster.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,
     1-(event.clientY-rect.top)/rect.height*2),camera);
-  return raycaster.intersectObject(target,false)[0]?.point;
+  return raycaster.intersectObject(target,false)[0];
 }
+function hit(event,target){return hitResult(event,target)?.point;}
 function snapPoint(p) {
   if (!$("snap").checked) return p;
   const {spacing,angle}=gridSettings();
@@ -253,6 +355,7 @@ const canvas=renderer.domElement;
 canvas.addEventListener("pointerdown",event=>{
   const tool=$("tool").value;
   if(tool==="orbit" || drag || event.button!==0) return;
+  if(tool==="inspect"){inspectSemantic(event);return;}
   if(tool==="hide" || tool==="mark"){
     const p=(model && model.visible ? hit(event,model):undefined) || (tool==="mark"?hit(event,terrain):undefined);
     if(!p){say("No surface selected");return;}
@@ -385,13 +488,15 @@ function manifest(){
   return {schema:"gsl-digital-twin",version:1,site:$("site").value,address:siteAddress,
     coordinateSystem:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
     terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed"},
-    strokes,markers,masks:maskSpecs,grid:gridSettings(),
-    visibility:Object.fromEntries(["showModel","showGrid","showTerrain","showDesign","showMasks"].map(id=>[id,$(id).checked])),
+    strokes,markers,masks:maskSpecs,semanticRecords,grid:gridSettings(),
+    visibility:Object.fromEntries(["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic"].map(id=>[id,$(id).checked])),
     model:modelFile?{name:modelFile.name,scale:number("scale",.001,1000,1),yaw:number("yaw",-3600,3600,0),offset:number("offset",-10000,10000,0),orientation:$("orientation").value}:null,
     captures:media.map(f=>({name:f.name,type:f.type})),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()}};
 }
 const validVec=(p,n=3)=>Array.isArray(p)&&p.length===n&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e7);
 function validate(p){
+  if (p?.semanticRecords !== undefined) validateSemanticRecords(p.semanticRecords);
+  if (p?.semanticRecords?.length && !p.model) throw new Error("Semantic records require a source model");
   if(p?.schema!=="gsl-digital-twin"||p.version!==1||p.terrain?.size!==SIZE||p.terrain?.segments!==SEGMENTS||
     !Array.isArray(p.terrain.heights)||p.terrain.heights.length!==COUNT||!p.terrain.heights.every(n=>Number.isFinite(n)&&Math.abs(n)<=50)||
     !Array.isArray(p.strokes)||p.strokes.length>10000||!p.strokes.every(s=>/^#[0-9a-f]{6}$/i.test(s.color)&&Array.isArray(s.points)&&s.points.length<=100000&&s.points.every(v=>validVec(v)))||
@@ -413,8 +518,11 @@ async function exportZip(captureOnly){
   download(captureOnly?"captures.zip":"digital-twin.zip",zipSync(data,{level:0}),"application/zip");
 }
 function removeModel(){
+  clearSemanticRender();
+  semanticRecords=[];
   if(model){model.removeFromParent();model.dispose();}
   model=undefined;modelFile=undefined;
+  resetSemanticSelection();
 }
 async function restore(file){
   if(!file||modelBusy)return;
@@ -445,9 +553,9 @@ async function restore(file){
   media=restoredMedia;preview();mediaList();
   if(p.model)for(const id of ["scale","yaw","offset","orientation"])$(id).value=p.model[id];
   for(const id of ["spacing","angle"])$(id).value=p.grid?.[id]??(id==="spacing"?1:0);
-  for(const id of ["showModel","showGrid","showTerrain","showDesign","showMasks"])$(id).checked=p.visibility?.[id]!==false;
+  for(const id of ["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic"])$(id).checked=p.visibility?.[id]!==false;
   terrain.visible=$("showTerrain").checked;
-  history=[];applyEdits({heights:p.terrain.heights,strokes:p.strokes,masks:p.masks,markers:p.markers});
+  history=[];applyEdits({heights:p.terrain.heights,strokes:p.strokes,masks:p.masks,markers:p.markers,semanticRecords:p.semanticRecords??[]});
   modelTransform();rebuildGrid();
   $("tool").value="orbit";mode();
   camera.position.fromArray(p.camera.position);camera.quaternion.fromArray(p.camera.quaternion).normalize();
@@ -472,8 +580,63 @@ $("newSite").onclick=()=>{
   for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,orientation:"0"}))$(id).value=value;
   say("New site: blank proposed terrain");
 };
-$("model").onchange=run(async()=>{const f=$("model").files[0];if(await loadModel(f))frameModel();$("model").value="";});
+$("model").onchange=run(async()=>{const f=$("model").files[0];try{if(f&&(!model||confirm("Replace the capture? Model-specific semantic edits will reset."))&&await loadModel(f))frameModel();}finally{$("model").value="";}});
 $("frame").onclick=frameModel;
+$("demo").onclick=run(async()=>{
+  if(modelBusy)return;
+  if(model && !confirm("Replace the current capture? Model-specific semantic edits will reset. Save your project first."))return;
+  const response=await fetch(new URL("../examples/JunkShop-SH3.sog",import.meta.url));
+  if(!response.ok)throw new Error("Demo download failed");
+  if(await loadModel(new File([await response.blob()],"JunkShop-SH3.sog"))){
+    $("orientation").value="180";
+    modelTransform();frameModel();
+    $("showTerrain").checked=false;terrain.visible=false;
+    $("showGrid").checked=false;rebuildGrid();
+    $("tool").value="inspect";mode();
+  }
+});
+$("inspectMode").onclick=()=>{$("tool").value="inspect";mode();say("Tap a classified object or part");};
+$("semanticChoice").onchange=()=>{
+  const key=$("semanticChoice").value;
+  if(!key){resetSemanticSelection();return;}
+  const [field,value]=key.split(":");
+  pickedIds={};
+  selectSemantic(field,Number(value));
+};
+$("semanticField").onchange=()=>{
+  const field=$("semanticField").value;
+  if(Object.hasOwn(pickedIds,field))selectSemantic(field,pickedIds[field]);
+  else if(semanticSelection){$("semanticField").value=semanticSelection.field;say("Tap a surface to choose its "+field);}
+};
+$("semanticSave").onclick=run(()=>{
+  if(!model || !semanticSelection)throw new Error("Choose a classified ID first");
+  const next=upsertSemanticRecord(semanticRecords,{
+    field:semanticSelection.field,value:semanticSelection.value,label:$("semanticName").value.trim()||semanticSelection.label,
+    category:$("semanticCategory").value,species:$("semanticSpecies").value,
+    notes:$("semanticNotes").value,hidden:$("semanticHidden").checked,
+    tint:$("semanticTintEnabled").checked?$("semanticTint").value:null,
+  });
+  snapshot();semanticRecords=next;selectSemantic(semanticSelection.field,semanticSelection.value);
+  say("Semantic edit saved locally");
+});
+$("semanticRemove").onclick=()=>{
+  if(!semanticSelection)return;
+  const {field,value}=semanticSelection;
+  snapshot();semanticRecords=semanticRecords.filter(r=>semanticKey(r.field,r.value)!==semanticKey(field,value));
+  selectSemantic(field,value);
+};
+$("showSemantic").onchange=rebuildSemantic;
+$("semanticExport").onclick=()=>{
+  // Prefix spreadsheet formula-like values before quoting user-provided text.
+  const cell=value=>{
+    let v=String(value??"");
+    if(/^[\\s]*[=+@-]|^[\\t\\r\\n]/.test(v))v="'"+v;
+    return '"'+v.replaceAll('"','""')+'"';
+  };
+  const columns=["field","value","label","category","species","notes","hidden","tint"];
+  const rows=[columns.join(","),...semanticRecords.map(r=>columns.map(c=>cell(r[c])).join(","))];
+  download("semantic-inventory.csv",rows.join("\\r\\n"),"text/csv");
+};
 for(const id of ["scale","yaw","offset","orientation","showModel"])$(id).onchange=modelTransform;
 for(const id of ["spacing","angle","showGrid"])$(id).onchange=rebuildGrid;
 $("showTerrain").onchange=()=>{terrain.visible=$("showTerrain").checked;};
