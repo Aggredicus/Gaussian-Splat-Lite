@@ -16,15 +16,17 @@ import { WebGPURenderer } from "three/webgpu";
 
 import { semanticKey, semanticLabel, semanticOptions, upsertSemanticRecord, validateSemanticRecords } from "./semantic.js";
 
+import { TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_COUNT, terrainDifference, validateTerrain } from "./ground-grid.js";
+
 const $ = (id) => document.getElementById(id);
 const say = (message) => { $("status").textContent = message; };
 const number = (id, min, max, fallback) => {
   const n = Number($(id).value);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
-const SIZE = 40;
-const SEGMENTS = 80;
-const COUNT = (SEGMENTS + 1) ** 2;
+const SIZE = TERRAIN_SIZE;
+const SEGMENTS = TERRAIN_SEGMENTS;
+const COUNT = TERRAIN_COUNT;
 const LIMIT = 150 * 1024 * 1024;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#142126");
@@ -49,6 +51,11 @@ terrainGeometry.rotateX(-Math.PI / 2);
 const terrain = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({
   color: "#638456", transparent: true, opacity: 0.68, side: THREE.DoubleSide,
 }));
+const groundGeometry=terrainGeometry.clone();
+const groundMesh=new THREE.Mesh(groundGeometry,new THREE.MeshBasicMaterial({color:0x75c5f0,wireframe:true,depthTest:false,transparent:true,opacity:.65}));
+groundMesh.visible=false;
+scene.add(groundMesh);
+let groundBaseline=null;
 scene.add(terrain, new THREE.HemisphereLight(0xffffff, 0x334433, 2.3));
 const light = new THREE.DirectionalLight(0xffffff, 2);
 light.position.set(12, 30, 8);
@@ -94,6 +101,29 @@ function applyHeights(values) {
   terrainGeometry.computeVertexNormals();
   terrainGeometry.computeBoundingSphere();
   terrainGeometry.computeBoundingBox();
+  updateEarthworks();
+}
+function updateEarthworks() {
+  if (!groundBaseline) {
+    $("earthworks").textContent="Cut / fill unavailable until baseline is loaded.";
+    return;
+  }
+  const {cut,fill,net}=terrainDifference(groundBaseline.heights,heights());
+  $("earthworks").textContent="Approx. cut "+cut.toFixed(2)+" m³ · fill "+fill.toFixed(2)+" m³ · net "+net.toFixed(2)+" m³";
+}
+function setGroundBaseline(data) {
+  groundBaseline=data;
+  if(data){
+    const gp=groundGeometry.attributes.position;
+    for(let i=0;i<COUNT;i++)gp.setY(i,data.heights[i]);
+    gp.needsUpdate=true;
+    groundGeometry.computeBoundingSphere();
+    $("groundStatus").textContent=data.source+" · "+data.frame.horizontalCrs+" · "+data.frame.verticalDatum+" · "+data.groundPointCount+" ground returns";
+  }else{
+    $("groundStatus").textContent="No LiDAR baseline loaded. Terrain is nominal.";
+  }
+  groundMesh.visible=Boolean(data)&&$("showGround").checked;
+  updateEarthworks();
 }
 function gridSettings() {
   return {spacing:number("spacing", .1, 10, 1), angle:number("angle",-3600,3600,0)};
@@ -338,6 +368,7 @@ function sculpt(p,tool) {
   terrainGeometry.computeVertexNormals();
   terrainGeometry.computeBoundingSphere();
   terrainGeometry.computeBoundingBox();
+  updateEarthworks();
 }
 function brush(event,tool) {
   const p=hit(event,terrain);
@@ -486,15 +517,16 @@ function street(){
 }
 function manifest(){
   return {schema:"gsl-digital-twin",version:1,site:$("site").value,address:siteAddress,
-    coordinateSystem:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
-    terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed"},
+    coordinateSystem:groundBaseline?{axes:"east-up-south",units:"m",georeferenced:true,frame:groundBaseline.frame,scope:"terrain only; capture registration not verified"}:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
+    terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed",baseline:groundBaseline},
     strokes,markers,masks:maskSpecs,semanticRecords,grid:gridSettings(),
-    visibility:Object.fromEntries(["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic"].map(id=>[id,$(id).checked])),
+    visibility:Object.fromEntries(["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic","showGround"].map(id=>[id,$(id).checked])),
     model:modelFile?{name:modelFile.name,scale:number("scale",.001,1000,1),yaw:number("yaw",-3600,3600,0),offset:number("offset",-10000,10000,0),orientation:$("orientation").value}:null,
     captures:media.map(f=>({name:f.name,type:f.type})),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()}};
 }
 const validVec=(p,n=3)=>Array.isArray(p)&&p.length===n&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e7);
 function validate(p){
+  if (p?.terrain?.baseline != null) validateTerrain(p.terrain.baseline);
   if (p?.semanticRecords !== undefined) validateSemanticRecords(p.semanticRecords);
   if (p?.semanticRecords?.length && !p.model) throw new Error("Semantic records require a source model");
   if(p?.schema!=="gsl-digital-twin"||p.version!==1||p.terrain?.size!==SIZE||p.terrain?.segments!==SEGMENTS||
@@ -553,8 +585,10 @@ async function restore(file){
   media=restoredMedia;preview();mediaList();
   if(p.model)for(const id of ["scale","yaw","offset","orientation"])$(id).value=p.model[id];
   for(const id of ["spacing","angle"])$(id).value=p.grid?.[id]??(id==="spacing"?1:0);
-  for(const id of ["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic"])$(id).checked=p.visibility?.[id]!==false;
+  for(const id of ["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic","showGround"])$(id).checked=p.visibility?.[id]!==false;
   terrain.visible=$("showTerrain").checked;
+  if(p.visibility?.showGround===undefined)$("showGround").checked=false;
+  setGroundBaseline(p.terrain.baseline??null);
   history=[];applyEdits({heights:p.terrain.heights,strokes:p.strokes,masks:p.masks,markers:p.markers,semanticRecords:p.semanticRecords??[]});
   modelTransform();rebuildGrid();
   $("tool").value="orbit";mode();
@@ -574,6 +608,7 @@ $("address").onchange=()=>{
 $("newSite").onclick=()=>{
   if(modelBusy||!confirm("Start a new site? Save the current project first if needed."))return;
   removeModel();preview();media=[];mediaList();history=[];
+  $("showGround").checked=false;setGroundBaseline(null);
   applyEdits({heights:Array(COUNT).fill(0),strokes:[],masks:[],markers:[]});
   siteAddress=$("address").value;
   $("site").value=siteAddress;
@@ -630,12 +665,12 @@ $("semanticExport").onclick=()=>{
   // Prefix spreadsheet formula-like values before quoting user-provided text.
   const cell=value=>{
     let v=String(value??"");
-    if(/^[\\s]*[=+@-]|^[\\t\\r\\n]/.test(v))v="'"+v;
+    if(/^\s*[=+@-]|^[\t\r\n]/.test(v))v="'"+v;
     return '"'+v.replaceAll('"','""')+'"';
   };
   const columns=["field","value","label","category","species","notes","hidden","tint"];
   const rows=[columns.join(","),...semanticRecords.map(r=>columns.map(c=>cell(r[c])).join(","))];
-  download("semantic-inventory.csv",rows.join("\\r\\n"),"text/csv");
+  download("semantic-inventory.csv",rows.join("\r\n"),"text/csv");
 };
 for(const id of ["scale","yaw","offset","orientation","showModel"])$(id).onchange=modelTransform;
 for(const id of ["spacing","angle","showGrid"])$(id).onchange=rebuildGrid;
@@ -644,7 +679,7 @@ $("showDesign").onchange=rebuildDrawings;
 $("showMasks").onchange=rebuildMasks;
 $("tool").onchange=mode;
 $("undo").onclick=()=>{if(history.length)applyEdits(history.pop());};
-$("clear").onclick=()=>{snapshot();applyEdits({heights:Array(COUNT).fill(0),strokes:[],masks:[],markers:[]});};
+$("clear").onclick=()=>{snapshot();applyEdits({heights:groundBaseline?.heights??Array(COUNT).fill(0),strokes:[],masks:[],markers:[]});};
 $("media").onchange=()=>{
   if(!$("rights").checked){say("Confirm reconstruction rights first");$("media").value="";return;}
   media.push(...Array.from($("media").files).filter(f=>/^(image|video)\//.test(f.type)));
@@ -660,6 +695,25 @@ $("grab").onclick=run(async()=>{
   media.push(new File([blob],"frame-"+Date.now()+".jpg",{type:blob.type}));mediaList();
   say("Video frame added to local capture queue");
 });
+$("groundImport").onchange=run(async()=>{
+  try {
+    const file=$("groundImport").files[0];
+    if(!file)return;
+    if(file.size>2*1024*1024)throw new Error("Ground grid JSON exceeds size limit");
+    if(modelBusy||model||strokes.length||markers.length||maskSpecs.length||history.length||groundBaseline)throw new Error("Save this project and start a new empty site before importing a new ground frame");
+    const data=validateTerrain(JSON.parse(await file.text()));
+    if(modelBusy||model||strokes.length||markers.length||maskSpecs.length||history.length||groundBaseline)throw new Error("Site changed while reading the grid");
+    setGroundBaseline(data);applyHeights(data.heights);
+    $("showTerrain").checked=true;terrain.visible=true;
+    controls.target.set(0,data.heights[Math.floor(COUNT/2)],0);
+    camera.position.copy(controls.target).add(new THREE.Vector3(25,24,25));
+    $("tool").value="orbit";controls.enabled=true;controls.update();
+    say("LiDAR ground imported. Proposed terrain initialized; source is immutable.");
+  }finally{$("groundImport").value="";}
+});
+$("showGround").onchange=()=>{groundMesh.visible=Boolean(groundBaseline)&&$("showGround").checked;};
+$("resetGround").onclick=()=>{if(groundBaseline){snapshot();applyHeights(groundBaseline.heights);}};
+$("exportGround").onclick=()=>{if(groundBaseline)download("ground-baseline.json",JSON.stringify(groundBaseline),"application/json");else say("No ground baseline loaded");};
 $("save").onclick=run(()=>exportZip(false));
 $("exportCapture").onclick=run(()=>exportZip(true));
 $("restore").onchange=run(async()=>{try{await restore($("restore").files[0]);}finally{$("restore").value="";}});
