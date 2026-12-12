@@ -1,7 +1,7 @@
 import { gridCount } from "./ground-grid.js";
 
 function requireGrid(h,size,segments){
-  if(h.length!==gridCount(size,segments)||!h.every(Number.isFinite))throw new Error("Invalid terrain samples");
+  if(h.length!==gridCount(size,segments)||!h.every(v=>Number.isFinite(v)&&Math.abs(v)<=50))throw new Error("Invalid terrain samples");
 }
 
 export function analyzeTerrain(h,size,segments){
@@ -13,7 +13,7 @@ export function analyzeTerrain(h,size,segments){
   // Samples represent vertex-centred areas, clipped at the tile boundary.
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){
     const i=r*n+c,edge=r===0||c===0||r===segments||c===segments;
-    accumulation[i]=step*step*(r===0||r===segments?.5:1)*(c===0||c===segments?.5:1);
+    accumulation[i]=step*step*((r===0||r===segments)?0.5:1)*((c===0||c===segments)?0.5:1);
     min=Math.min(min,h[i]);max=Math.max(max,h[i]);
     const l=Math.max(0,c-1),rr=Math.min(segments,c+1),u=Math.max(0,r-1),d=Math.min(segments,r+1);
     const dx=(h[r*n+rr]-h[r*n+l])/((rr-l)*step);
@@ -88,7 +88,7 @@ export function traceCatchment(downstream, index, size, segments) {
   let area=0,samples=0;
   while(stack.length){
     const i=stack.pop(),r=Math.floor(i/n),c=i%n;
-    area+=step*step*(r===0||r===segments?.5:1)*(c===0||c===segments?.5:1);samples++;
+    area+=step*step*((r===0||r===segments)?0.5:1)*((c===0||c===segments)?0.5:1);samples++;
     for(let j=heads[i];j>=0;j=next[j]){
       if(mask[j])throw new Error("Cyclic flow graph");
       mask[j]=1;stack.push(j);
