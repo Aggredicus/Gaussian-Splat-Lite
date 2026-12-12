@@ -23,6 +23,8 @@ import { parseLas, className, classColor, MAX_LAS_BYTES } from "./las-reader.js"
 
 import { fitRegistration, transformPoint, validatePairs } from "./registration.js";
 
+import { makeSyntheticSite } from "./synthetic-site.js";
+
 const $ = (id) => document.getElementById(id);
 const say = (message) => { $("status").textContent = message; };
 const number = (id, min, max, fallback) => {
@@ -729,7 +731,7 @@ function street(){
 }
 function manifest(){
   return {schema:"gsl-digital-twin",version:SIZE===40&&SEGMENTS===80&&!lasFile&&number("offsetX",-10000,10000,0)===0&&number("offsetZ",-10000,10000,0)===0?1:2,site:$("site").value,address:siteAddress,
-    coordinateSystem:groundBaseline?{axes:"east-up-south",units:"m",georeferenced:true,frame:groundBaseline.frame,scope:"terrain only; capture registration not verified"}:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
+    coordinateSystem:groundBaseline?{axes:"east-up-south",units:"m",georeferenced:!groundBaseline.frame.synthetic,frame:groundBaseline.frame,scope:"terrain only; capture registration not verified"}:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
     terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed",baseline:groundBaseline},
     strokes,markers,masks:maskSpecs,semanticRecords,grid:gridSettings(),
     lidar:lasFile?{name:lasFile.name,count:lasData.count,classification:$("lasClass").value,pointSize:number("lasSize",.01,1,.07)}:null,
@@ -954,6 +956,16 @@ $("groundImport").onchange=run(async()=>{
     frameTerrain();
     say("LiDAR ground imported. Proposed terrain initialized; source is immutable.");
   }finally{$("groundImport").value="";}
+});
+$("syntheticDemo").onclick=run(()=>{
+  if(!freshGroundFrame()||media.length||siteAddress||$("address").value)throw new Error("Start a new empty site without an address or captures before loading synthetic data");
+  const {grid:demo,buffer}=makeSyntheticSite();
+  const data=parseLas(buffer,demo.frame);
+  projectEpoch++;setTerrainDimensions(demo.size,demo.segments);setGroundBaseline(demo);applyHeights(demo.heights);
+  $("site").value="SYNTHETIC TEST SITE";
+  $("showTerrain").checked=true;terrain.visible=true;
+  $("showLas").checked=true;setLas(data,new File([buffer],"synthetic-site.las"));
+  frameTerrain();say("Synthetic test site loaded; these are not real property measurements");
 });
 $("resizeSite").onclick=run(()=>{
   if(!freshGroundFrame())throw new Error("Resize only an empty site; save or start a new site first");
