@@ -1,9 +1,10 @@
-import { createReadStream, existsSync, mkdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { basename, dirname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { gridCount } from "../studio/ground-grid.js";
+import { parseLas, MAX_LAS_BYTES } from "../studio/las-reader.js";
 
 export function preparePlans(input,output,origin,size=40,segments=80,radius=2){
   gridCount(size,segments);
@@ -56,7 +57,10 @@ async function main(args){
     metadata.sourceSha256=await digest(input);
     metadata.status="cropping";save();execute("pdal",["pipeline",cropPath]);
     const las=resolve(output,"points.las");
-    if(statSync(las).size>150*1024*1024)throw new Error("Cropped LAS exceeds browser limit; choose a smaller site, do not thin the source");
+    if(statSync(las).size>MAX_LAS_BYTES)throw new Error("Cropped LAS exceeds browser limit; choose a smaller site, do not thin the source");
+    const raw=readFileSync(las);
+    const checked=parseLas(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),metadata.frame);
+    metadata.pointCount=checked.count;metadata.classificationCounts=checked.histogram;
     metadata.status="extracting-ground";save();execute("pdal",["pipeline",groundPath]);
     metadata.status="interpolating";save();
     execute(process.execPath,[fileURLToPath(new URL("./ground-grid.js",import.meta.url)),resolve(output,"ground.csv"),resolve(output,"ground-grid.json"),...origin.map(String),crs,datum,source,String(radius),String(size),String(segments)]);
