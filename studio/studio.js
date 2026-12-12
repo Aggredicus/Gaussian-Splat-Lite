@@ -769,6 +769,7 @@ async function exportZip(captureOnly){
   if(files.reduce((n,x)=>n+x.file.size,0)>LIMIT)throw new Error("ZIP limit is 150 MiB. Export layers JSON and keep original large assets separately.");
   const p=manifest();
   const data={"project.json":new TextEncoder().encode(JSON.stringify(captureOnly?{schema:"gsl-capture",version:1,site:p.site,address:p.address,captures:p.captures}:p))};
+  if(data["project.json"].byteLength>16*1024*1024)throw new Error("Project manifest exceeds 16 MiB; simplify the design or export layers separately");
   for(const {file,path} of files)data[path]=new Uint8Array(await file.arrayBuffer());
   download(captureOnly?"captures.zip":"digital-twin.zip",zipSync(data,{level:0}),"application/zip");
 }
@@ -977,6 +978,7 @@ $("lasImport").onchange=run(async()=>{
     const file=$("lasImport").files[0];if(!file)return;
     if(!groundBaseline||!$("lasConfirm").checked)throw new Error("Import a metric ground grid and verify matching LAS CRS/datum/units first");
     if(file.size>MAX_LAS_BYTES)throw new Error("LAS exceeds 150 MiB; crop at native detail");
+    if(lasFile&&!confirm("Replace the point cloud? Existing control pairs will clear. Save the current project first."))return;
     const baseline=groundBaseline,epoch=++projectEpoch;
     const data=parseLas(await file.arrayBuffer(),baseline.frame);
     if(groundBaseline!==baseline||epoch!==projectEpoch)throw new Error("Site changed during LAS import");
