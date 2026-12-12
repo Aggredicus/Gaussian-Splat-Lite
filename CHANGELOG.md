@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Refactor the studio into a responsive viewport-first workspace with task tabs, navigation shortcuts and visible graphics recovery. Build the Pages artifact with the project URL base and gate publishing on asset checks and a mobile Chromium smoke test.
+
 - Digital Twin Studio: variable metric terrain tiles, uncompressed LAS class viewing and picking, contour/slope/D8 flow overlays and selectable catchments, manual Gaussian-to-LiDAR similarity alignment, local PDAL preparation CLI, and synthetic LiDAR demo fixture. Version-2 project archives preserve imported LAS and control pairs.
 
 - Import a metric LiDAR-derived ground grid, preserve a separate original baseline, compare earthworks and reset proposed terrain. Includes class-2 point interpolation CLI and regression tests.

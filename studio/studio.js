@@ -39,14 +39,17 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color("#142126");
 const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 2000);
 camera.position.set(20, 18, 24);
-const renderer = new WebGPURenderer({ antialias: true });
+let renderer;
 try {
+  renderer=new WebGPURenderer({antialias:true,powerPreference:"high-performance",forceWebGL:new URLSearchParams(location.search).has("webgl")});
   await renderer.init();
-} catch (error) {
-  say("Renderer unavailable: " + error.message);
-  throw error;
+} catch(error) {
+  renderer?.dispose();
+  renderer=new WebGPURenderer({antialias:false,forceWebGL:true});
+  await renderer.init();
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$("backendLabel").textContent=renderer.backend?.isWebGPUBackend?"WebGPU":"WebGL2";
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(max-width:850px)").matches?1.5:2));
 $("viewport").prepend(renderer.domElement);
 scene.add(new GaussianSplatRenderer({ renderer }));
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -100,6 +103,15 @@ let analysisResult=null;
 let lasData=null,lasFile=null,lasMesh=null;
 let projectEpoch=0;
 let registrationPairs=[],pendingControl=null;
+function updateSceneLabel(){
+  const label=groundBaseline?.frame.synthetic?"SYNTHETIC TEST SITE":groundBaseline?"LiDAR workspace":model?"Gaussian capture":"Empty workspace";
+  window.dispatchEvent(new CustomEvent("gsl-scene",{detail:label}));
+}
+window.addEventListener("gsl-frame",()=>{
+  if(lasMesh?.visible)frameLas();
+  else if(model?.visible){$("tool").value="orbit";mode();frameModel();}
+  else frameTerrain();
+});
 
 function invalidateAnalysis(){
   analysisResult=null;
@@ -282,6 +294,7 @@ function updateEarthworks() {
 }
 function setGroundBaseline(data) {
   groundBaseline=data;
+  updateSceneLabel();
   invalidateAnalysis();
   if(data){
     const gp=groundGeometry.attributes.position;
@@ -482,7 +495,7 @@ async function loadModel(file) {
   let next;
   say("Loading " + file.name);
   try {
-    next = new SplatMesh({file});
+    next = new SplatMesh({file,blindData:true});
     await next.initialized;
     clearSemanticRender();
     if (model) { model.removeFromParent(); model.dispose(); }
@@ -492,6 +505,7 @@ async function loadModel(file) {
     for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,offsetX:0,offsetZ:0,orientation:"0"}))$(id).value=value;
     model = next;
     modelFile = file;
+    updateSceneLabel();
     scene.add(model);
     modelTransform();
     rebuildMasks();
@@ -645,7 +659,8 @@ function mode(){
     const ground=groundRay.intersectObject(terrain,false)[0];
     if(ground)camera.position.y=ground.point.y+1.65;
   }
-  $("move").style.display=$("tool").value==="walk"?"grid":"none";
+  $("move").hidden=$("tool").value!=="walk";
+  window.dispatchEvent(new Event("gsl-mode"));
   if(controls.enabled){
     controls.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5));
     controls.update();
@@ -687,7 +702,7 @@ renderer.setAnimationLoop(()=>{
     const ground=groundRay.intersectObject(terrain,false)[0];
     if(ground && terrain.visible)camera.position.y=ground.point.y+1.65;
   }
-  renderer.render(scene,camera);
+  try{renderer.render(scene,camera);}catch(error){renderer.setAnimationLoop(null);window.dispatchEvent(new CustomEvent("gsl-render-error",{detail:error}));}
 });
 function preview(file){
   if(previewURL)URL.revokeObjectURL(previewURL);
@@ -778,7 +793,7 @@ function removeModel(){
   semanticRecords=[];clearRegistration();
   if(model){model.removeFromParent();model.dispose();}
   model=undefined;modelFile=undefined;
-  resetSemanticSelection();
+  updateSceneLabel();resetSemanticSelection();
 }
 async function restore(file){
   if(!file||modelBusy)return;
@@ -857,9 +872,13 @@ $("frame").onclick=frameModel;
 $("demo").onclick=run(async()=>{
   if(modelBusy)return;
   if(model && !confirm("Replace the current capture? Model-specific semantic edits will reset. Save your project first."))return;
+  const epoch=projectEpoch;
+  say("Downloading classified example…");
   const response=await fetch(new URL("../examples/JunkShop-SH3.sog",import.meta.url));
-  if(!response.ok)throw new Error("Demo download failed");
-  if(await loadModel(new File([await response.blob()],"JunkShop-SH3.sog"))){
+  if(!response.ok)throw new Error("Demo download failed (HTTP "+response.status+")");
+  const blob=await response.blob();
+  if(epoch!==projectEpoch||modelBusy)throw new Error("Site changed while example was loading");
+  if(await loadModel(new File([blob],"JunkShop-SH3.sog"))){
     $("orientation").value="180";
     modelTransform();frameModel();
     $("showTerrain").checked=false;terrain.visible=false;
