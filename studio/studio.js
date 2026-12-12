@@ -21,6 +21,8 @@ import { TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_COUNT, gridCount, terrainDiffer
 import { analyzeTerrain, contours } from "./terrain-analysis.js";
 import { parseLas, className, classColor, MAX_LAS_BYTES } from "./las-reader.js";
 
+import { fitRegistration, transformPoint, validatePairs } from "./registration.js";
+
 const $ = (id) => document.getElementById(id);
 const say = (message) => { $("status").textContent = message; };
 const number = (id, min, max, fallback) => {
@@ -95,6 +97,7 @@ scene.add(analysisGroup);
 let analysisResult=null;
 let lasData=null,lasFile=null,lasMesh=null;
 let projectEpoch=0;
+let registrationPairs=[],pendingControl=null;
 
 function invalidateAnalysis(){
   analysisResult=null;
@@ -119,9 +122,10 @@ function freshGroundFrame(){
   return !modelBusy&&!model&&!lasData&&!strokes.length&&!markers.length&&!maskSpecs.length&&!history.length&&!groundBaseline&&!drag;
 }
 function frameTerrain(){
+  $("tool").value="orbit";mode();
   controls.target.set(0,pos.getY(Math.floor(COUNT/2)),0);
   camera.position.copy(controls.target).add(new THREE.Vector3(SIZE*.65,SIZE*.6,SIZE*.65));
-  $("tool").value="orbit";mode();controls.update();
+  camera.lookAt(controls.target);controls.update();
 }
 function analysisHeights(){
   if($("analysisSurface").value==="baseline"){
@@ -174,6 +178,7 @@ function runAnalysis(){
     contourInterval:interval,contours:lines};
 }
 function clearLas(){
+  clearRegistration();
   if(lasMesh){lasMesh.removeFromParent();lasMesh.geometry.dispose();lasMesh.material.dispose();}
   lasData=null;lasFile=null;lasMesh=null;
   $("lasClass").replaceChildren(new Option("All classifications","all"));
@@ -208,9 +213,10 @@ function setLas(data,file){
 function frameLas(){
   if(!lasMesh)return;
   const sphere=lasMesh.geometry.boundingSphere;
+  $("tool").value="orbit";mode();
   controls.target.copy(sphere.center);
   camera.position.copy(sphere.center).add(new THREE.Vector3(1,.7,1).multiplyScalar(Math.max(1,sphere.radius)*1.6));
-  $("tool").value="orbit";mode();controls.update();
+  camera.lookAt(controls.target);controls.update();
 }
 function inspectLas(event){
   if(!lasMesh?.visible||!groundBaseline){say("Show LiDAR points first");return;}
@@ -395,14 +401,52 @@ function inspectSemantic(event) {
   selectSemantic(field,pickedIds[field]);
   say(Object.entries(pickedIds).map(([f,v])=>f+": "+semanticLabel(model.splats,f,v)+" ("+v+")").join(" · "));
 }
+function currentTransform(){
+  return {orientation:$("orientation").value,scale:number("scale",.001,1000,1),yaw:number("yaw",-3600,3600,0),
+    translation:[number("offsetX",-10000,10000,0),number("offset",-10000,10000,0),number("offsetZ",-10000,10000,0)]};
+}
+function registrationStatus(){
+  if(!registrationPairs.length){
+    $("regStatus").textContent=pendingControl?"Capture landmark selected. Pick matching LiDAR point.":"No control pairs. Capture is not registered.";
+    return;
+  }
+  const t=currentTransform();
+  const residuals=registrationPairs.map(p=>Math.hypot(...transformPoint(p.source,t).map((v,i)=>v-p.target[i])));
+  const rms=Math.sqrt(residuals.reduce((a,v)=>a+v*v,0)/residuals.length);
+  $("regStatus").textContent=registrationPairs.length+" control pairs · current RMS "+rms.toFixed(3)+" m · max "+Math.max(...residuals).toFixed(3)+" m"+(pendingControl?" · pick matching LiDAR point":"")+" · not independently verified";
+}
+function clearRegistration(){registrationPairs=[];pendingControl=null;registrationStatus();}
+function pickRegistration(event,tool){
+  if(!groundBaseline||!lasMesh||!model){say("Load both the ground LAS and Gaussian capture first");return;}
+  if(tool==="regSource"){
+    if(!model.visible){say("Show Gaussian capture first");return;}
+    const p=hit(event,model);
+    if(!p){say("No capture landmark selected");return;}
+    if(registrationPairs.length>=32){say("Control pair limit: 32");return;}
+    pendingControl=model.worldToLocal(p.clone()).toArray();
+    $("tool").value="regTarget";mode();registrationStatus();
+    say("Now pick the corresponding LiDAR point");return;
+  }
+  if(!pendingControl){say("Pick a capture landmark first");return;}
+  if(!lasMesh.visible){say("Show LiDAR points first");return;}
+  raycaster.params.Points.threshold=Math.max(.08,number("lasSize",.01,1,.07)*1.5);
+  const result=hitResult(event,lasMesh);
+  if(!result||!Number.isInteger(result.index)){say("No matching LiDAR point selected");return;}
+  const i=result.index*3,target=Array.from(lasData.positions.subarray(i,i+3));
+  const next=[...registrationPairs,{source:pendingControl,target}];
+  validatePairs(next);registrationPairs=next;pendingControl=null;
+  registrationStatus();say("Control pair recorded. Pick another widely spaced landmark.");
+  $("tool").value="regSource";mode();
+}
 function modelTransform() {
   if (!model) return;
   model.scale.setScalar(number("scale",.001,1000,1));
   model.rotation.set(Number($("orientation").value) * Math.PI / 180,
     number("yaw",-3600,3600,0) * Math.PI / 180,0,"YXZ");
-  model.position.y = number("offset",-10000,10000,0);
+  model.position.set(...currentTransform().translation);
   model.visible = $("showModel").checked;
   model.updateMatrixWorld(true);
+  registrationStatus();
 }
 async function loadModel(file) {
   if (!file || modelBusy) return;
@@ -415,7 +459,9 @@ async function loadModel(file) {
     clearSemanticRender();
     if (model) { model.removeFromParent(); model.dispose(); }
     semanticRecords=[];
+    clearRegistration();
     history=[];
+    for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,offsetX:0,offsetZ:0,orientation:"0"}))$(id).value=value;
     model = next;
     modelFile = file;
     scene.add(model);
@@ -525,6 +571,7 @@ canvas.addEventListener("pointerdown",event=>{
   if(tool==="orbit" || drag || event.button!==0) return;
   if(tool==="inspect"){inspectSemantic(event);return;}
   if(tool==="inspectLas"){inspectLas(event);return;}
+  if(tool==="regSource"||tool==="regTarget"){pickRegistration(event,tool);return;}
   if(tool==="hide" || tool==="mark"){
     const p=(model && model.visible ? hit(event,model):undefined) || (tool==="mark"?hit(event,terrain):undefined);
     if(!p){say("No surface selected");return;}
@@ -654,13 +701,14 @@ function street(){
   $("street").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent($("address").value);
 }
 function manifest(){
-  return {schema:"gsl-digital-twin",version:SIZE===40&&SEGMENTS===80&&!lasFile?1:2,site:$("site").value,address:siteAddress,
+  return {schema:"gsl-digital-twin",version:SIZE===40&&SEGMENTS===80&&!lasFile&&number("offsetX",-10000,10000,0)===0&&number("offsetZ",-10000,10000,0)===0?1:2,site:$("site").value,address:siteAddress,
     coordinateSystem:groundBaseline?{axes:"east-up-south",units:"m",georeferenced:true,frame:groundBaseline.frame,scope:"terrain only; capture registration not verified"}:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
     terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed",baseline:groundBaseline},
     strokes,markers,masks:maskSpecs,semanticRecords,grid:gridSettings(),
     lidar:lasFile?{name:lasFile.name,count:lasData.count,classification:$("lasClass").value,pointSize:number("lasSize",.01,1,.07)}:null,
+    registrationPairs,
     visibility:Object.fromEntries(["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic","showGround","showLas"].map(id=>[id,$(id).checked])),
-    model:modelFile?{name:modelFile.name,scale:number("scale",.001,1000,1),yaw:number("yaw",-3600,3600,0),offset:number("offset",-10000,10000,0),orientation:$("orientation").value}:null,
+    model:modelFile?{name:modelFile.name,scale:number("scale",.001,1000,1),yaw:number("yaw",-3600,3600,0),offset:number("offset",-10000,10000,0),offsetX:number("offsetX",-10000,10000,0),offsetZ:number("offsetZ",-10000,10000,0),orientation:$("orientation").value}:null,
     captures:media.map(f=>({name:f.name,type:f.type})),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()}};
 }
 const validVec=(p,n=3)=>Array.isArray(p)&&p.length===n&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e7);
@@ -670,6 +718,8 @@ function validate(p){
     if(p.terrain.baseline.size!==p.terrain.size||p.terrain.baseline.segments!==p.terrain.segments)throw new Error("Ground and proposal grid mismatch");
   }
   if(p?.lidar&&(!p.terrain?.baseline||typeof p.lidar.name!=="string"||!Number.isSafeInteger(p.lidar.count)||p.lidar.count<1||p.lidar.count>2000000||!Number.isFinite(p.lidar.pointSize)||p.lidar.pointSize<.01||p.lidar.pointSize>1))throw new Error("Invalid LiDAR archive metadata");
+  if(p?.registrationPairs!==undefined){validatePairs(p.registrationPairs);if(p.registrationPairs.length&&(!p.model||!p.lidar))throw new Error("Registration pairs require both source assets");}
+  if(p?.model&&["offsetX","offsetZ"].some(k=>p.model[k]!==undefined&&(!Number.isFinite(p.model[k])||Math.abs(p.model[k])>10000)))throw new Error("Invalid model translation");
   if (p?.semanticRecords !== undefined) validateSemanticRecords(p.semanticRecords);
   if (p?.semanticRecords?.length && !p.model) throw new Error("Semantic records require a source model");
   if(p?.schema!=="gsl-digital-twin"||![1,2].includes(p.version)||!p.terrain||(p.version===1&&(p.terrain.size!==40||p.terrain.segments!==80||p.lidar))||
@@ -695,7 +745,7 @@ async function exportZip(captureOnly){
 }
 function removeModel(){
   clearSemanticRender();
-  semanticRecords=[];
+  semanticRecords=[];clearRegistration();
   if(model){model.removeFromParent();model.dispose();}
   model=undefined;modelFile=undefined;
   resetSemanticSelection();
@@ -737,7 +787,7 @@ async function restore(file){
   siteAddress=String(p.address||"");
   $("address").value=siteAddress;street();
   media=restoredMedia;preview();mediaList();
-  if(p.model)for(const id of ["scale","yaw","offset","orientation"])$(id).value=p.model[id];
+  if(p.model)for(const id of ["scale","yaw","offset","offsetX","offsetZ","orientation"])$(id).value=p.model[id]??0;
   for(const id of ["spacing","angle"])$(id).value=p.grid?.[id]??(id==="spacing"?1:0);
   for(const id of ["showModel","showGrid","showTerrain","showDesign","showMasks","showSemantic","showGround","showLas"])$(id).checked=p.visibility?.[id]!==false;
   terrain.visible=$("showTerrain").checked;
@@ -745,6 +795,7 @@ async function restore(file){
   clearLas();groundBaseline=null;setTerrainDimensions(p.terrain.size,p.terrain.segments);
   setGroundBaseline(p.terrain.baseline??null);
   if(restoredLas){setLas(restoredLas,restoredLasFile);$("lasClass").value=p.lidar.classification??"all";if(!$("lasClass").value)$("lasClass").value="all";$("lasSize").value=p.lidar.pointSize;applyLasFilter();}
+  registrationPairs=p.registrationPairs??[];registrationStatus();
   history=[];applyEdits({heights:p.terrain.heights,strokes:p.strokes,masks:p.masks,markers:p.markers,semanticRecords:p.semanticRecords??[]});
   modelTransform();rebuildGrid();
   $("tool").value="orbit";mode();
@@ -768,7 +819,7 @@ $("newSite").onclick=()=>{
   applyEdits({heights:Array(COUNT).fill(0),strokes:[],masks:[],markers:[]});
   siteAddress=$("address").value;
   $("site").value=siteAddress;
-  for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,orientation:"0"}))$(id).value=value;
+  for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,offsetX:0,offsetZ:0,orientation:"0"}))$(id).value=value;
   say("New site: blank proposed terrain");
 };
 $("model").onchange=run(async()=>{const f=$("model").files[0];try{if(f&&(!model||confirm("Replace the capture? Model-specific semantic edits will reset."))&&await loadModel(f))frameModel();}finally{$("model").value="";}});
@@ -828,7 +879,18 @@ $("semanticExport").onclick=()=>{
   const rows=[columns.join(","),...semanticRecords.map(r=>columns.map(c=>cell(r[c])).join(","))];
   download("semantic-inventory.csv",rows.join("\r\n"),"text/csv");
 };
-for(const id of ["scale","yaw","offset","orientation","showModel"])$(id).onchange=modelTransform;
+for(const id of ["scale","yaw","offset","offsetX","offsetZ","orientation","showModel"])$(id).onchange=modelTransform;
+for(const id of ["regSource","regTarget"])$(id).onclick=()=>{$("tool").value=id;mode();say(id==="regSource"?"Pick a capture landmark":"Pick corresponding LiDAR point");};
+$("regFit").onclick=run(()=>{
+  if(!model||!lasData)throw new Error("Load both captures first");
+  const fit=fitRegistration(registrationPairs,$("orientation").value);
+  if(!confirm("Apply estimated alignment? RMS "+fit.rmse.toFixed(3)+" m; max "+fit.maxError.toFixed(3)+" m. Existing design layers stay fixed."))return;
+  $("scale").value=fit.scale;$("yaw").value=fit.yaw;
+  [$("offsetX").value,$("offset").value,$("offsetZ").value]=fit.translation;
+  modelTransform();say("Estimated alignment applied. Verify independent checkpoints.");
+});
+$("regUndo").onclick=()=>{registrationPairs.pop();pendingControl=null;registrationStatus();};
+$("regClear").onclick=clearRegistration;
 for(const id of ["spacing","angle","showGrid"])$(id).onchange=rebuildGrid;
 $("showTerrain").onchange=()=>{terrain.visible=$("showTerrain").checked;};
 $("showDesign").onchange=rebuildDrawings;
@@ -876,7 +938,7 @@ $("lasImport").onchange=run(async()=>{
     const file=$("lasImport").files[0];if(!file)return;
     if(!groundBaseline||!$("lasConfirm").checked)throw new Error("Import a metric ground grid and verify matching LAS CRS/datum/units first");
     if(file.size>MAX_LAS_BYTES)throw new Error("LAS exceeds 150 MiB; crop at native detail");
-    const baseline=groundBaseline,epoch=projectEpoch;
+    const baseline=groundBaseline,epoch=++projectEpoch;
     const data=parseLas(await file.arrayBuffer(),baseline.frame);
     if(groundBaseline!==baseline||epoch!==projectEpoch)throw new Error("Site changed during LAS import");
     setLas(data,file);frameLas();
@@ -885,7 +947,7 @@ $("lasImport").onchange=run(async()=>{
 for(const id of ["showLas","lasClass","lasSize"])$(id).onchange=applyLasFilter;
 $("lasFrame").onclick=frameLas;
 $("lasExport").onclick=()=>{if(lasFile)download(lasFile.name,lasFile,"application/octet-stream");else say("No LAS loaded");};
-$("lasRemove").onclick=()=>{if(lasFile&&confirm("Remove point cloud from this project? Original file is unchanged."))clearLas();};
+$("lasRemove").onclick=()=>{if(lasFile&&confirm("Remove point cloud and control pairs from this project? Original file is unchanged.")){projectEpoch++;clearLas();}};
 for(const id of ["analysisSurface","analysisMode","contourInterval"])$(id).onchange=invalidateAnalysis;
 $("analyze").onclick=run(runAnalysis);
 $("analysisExport").onclick=run(()=>{if(!analysisResult)throw new Error("Calculate current analysis before export");download("terrain-analysis.json",JSON.stringify(analysisResult),"application/json");});
