@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gridCount, terrainDifference, validateTerrain } from "../studio/ground-grid.js";
 import { buildGroundGrid } from "../lidar/ground-grid.js";
-import { analyzeTerrain, contours } from "../studio/terrain-analysis.js";
+import { analyzeTerrain, contours, traceCatchment } from "../studio/terrain-analysis.js";
 import { parseLas } from "../studio/las-reader.js";
+import { preparePlans } from "../lidar/prepare-site.js";
+import { makeSyntheticSite } from "../studio/synthetic-site.js";
 import { fitRegistration, transformPoint } from "../studio/registration.js";
 
 const reference={axes:"east-up-south",units:"m",horizontalCrs:"EPSG:26916",verticalDatum:"NAVD88",origin:[500000,4700000,200]};
@@ -80,4 +82,30 @@ test("registration rejects degenerate control geometry and exposes residuals",()
   const pairs=[[0,0,0],[3,0,0],[0,0,3],[2,0,2]].map((source,i)=>({source,target:[source[0],i===3?1:0,source[2]]}));
   const fit=fitRegistration(pairs);
   assert.ok(fit.rmse>0);assert.ok(fit.maxError>=fit.rmse);
+});
+
+test("catchment follows the same D8 graph and preserves upstream area",()=>{
+  const h=Array.from({length:121},(_,i)=>(i%11)*.2);
+  const a=analyzeTerrain(h,10,10),r=traceCatchment(a.downstream,60,10,10);
+  close(r.area,a.accumulation[60]);
+  assert.deepEqual(r.path,[60,59,58,57,56,55]);
+  assert.equal(r.terminalType,"boundary");assert.equal(r.mask[60],1);assert.equal(r.mask[59],0);
+  const bad=Array.from(a.downstream);bad[59]=60;
+  assert.throws(()=>traceCatchment(bad,60,10,10));
+});
+test("preparation plans crop with buffer and retain all original point classes",()=>{
+  const p=preparePlans("/input.laz","/private/site",[500000,4700000,200],40,80,2);
+  assert.equal(p.crop.pipeline[1].bounds,"([499978,500022],[4699978,4700022])");
+  assert.equal(p.crop.pipeline[2].compression,false);
+  assert.equal(p.crop.pipeline[2].extra_dims,"all");
+  assert.equal(p.ground.pipeline[1].expression,"Classification == 2");
+  assert.throws(()=>preparePlans("/input.laz","/private/site",[0,0,0],500,80,2));
+});
+test("synthetic demo is marked non-geographic and has matching ground and LAS samples",()=>{
+  const {grid,buffer}=makeSyntheticSite(),data=parseLas(buffer,grid.frame);
+  assert.equal(grid.frame.synthetic,true);
+  assert.equal(data.histogram[2],6561);
+  assert.ok(data.histogram[5]>0&&data.histogram[6]>0);
+  for(let i=0;i<grid.heights.length;i++)close(data.positions[i*3+1],grid.heights[i],1e-6);
+  assert.equal(data.count,data.histogram[2]+data.histogram[5]+data.histogram[6]);
 });
