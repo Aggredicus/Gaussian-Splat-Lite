@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Digital Twin Studio: local site capture intake, single-file Gaussian model viewing, walk controls, proposed terrain brushes, grid-based drawing, reversible masks, and project export.
+
 ## [1.11.1] - 2026-11-28
 
 ### Added
