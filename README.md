@@ -12,12 +12,12 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 <div align="center">
 
-**[Try Live Demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) · [Large Scenes Converter](https://gaussian-splat-lite.vercel.app/converter/)**
+**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Large Scenes Converter](https://gaussian-splat-lite.vercel.app/converter/)**
 
 </div>
 
 <p align="center">
-  <a href="https://gaussian-splat-lite.vercel.app/">
+  <a href="https://aggredicus.github.io/Gaussian-Splat-Lite/">
     <img src="./.github/assets/default-demo.gif" alt="Gaussian Splat Lite — default example with a seamless 90-degree camera orbit" width="800">
   </a>
 </p>
@@ -26,7 +26,7 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 ## Digital Twin Studio (fork extension)
 
-Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The upstream demo linked above does not include this fork extension.
+Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The primary demo link above points to this fork’s GitHub Pages root. The [upstream demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) remains available separately and does not include this fork extension.
 
 The studio combines classified Gaussian captures, local classified LAS point clouds, editable LiDAR-derived terrain, contours and drainage screening, estimated cut/fill, and manual landmark alignment. Start with **Load synthetic LiDAR test site** to explore without downloading any survey. For real sites, see the [LiDAR acquisition and local preparation guide](docs/LidarAcquisition.md) and [regional/national source catalog](lidar/sources.json). Browser, PDAL and GPU acceptance tests remain required.
 
