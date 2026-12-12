@@ -12,6 +12,10 @@ npm run dev
 
 Open the studio at http://localhost:8080/studio/. The existing viewer and converter remain unchanged apart from a navigation link. The Vite site build includes the studio.
 
+## LiDAR-first acquisition
+
+See [LiDAR acquisition](LidarAcquisition.md) for source quality, original classified point-cloud retrieval and the local Kent County subset tool. The LiDAR import and coordinate registration UI is not implemented yet.
+
 ## Workflow
 
 1. Paste lead addresses, one per line. Select a reference address and open the map in a new tab. Save the existing site before starting a new one; changing the reference selector alone does not transfer its data.
