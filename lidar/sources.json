@@ -1,0 +1,227 @@
+{
+  "schema": "gsl-lidar-catalog",
+  "version": 1,
+  "verifiedDate": "2026-12-12",
+  "scope": "Discovery portals and selected baseline, not a complete inventory of individual surveys. No portal implies full coverage or verified project release.",
+  "selection": {
+    "required": [
+      "spatial overlap and buffered parcel coverage",
+      "published source point cloud",
+      "per-dataset reuse terms",
+      "native horizontal CRS and vertical datum",
+      "acquisition dates and quality/accuracy metadata"
+    ],
+    "preferences": [
+      "full coverage",
+      "verified accuracy fit for intended task",
+      "higher pulse density and useful classification",
+      "recent relevant acquisition",
+      "native full-resolution original returns"
+    ],
+    "recordFields": [
+      "provider",
+      "datasetId",
+      "downloadUrl",
+      "footprint",
+      "acquisitionStart",
+      "acquisitionEnd",
+      "publicationDate",
+      "qualityLevel",
+      "pulseDensity",
+      "returnDensity",
+      "verticalRmse",
+      "horizontalCrs",
+      "verticalDatum",
+      "units",
+      "license",
+      "tileIds",
+      "checksum"
+    ]
+  },
+  "sources": [
+    {
+      "id": "usgs-wesm",
+      "region": "US",
+      "name": "USGS 3DEP Work Unit Extent Spatial Metadata",
+      "url": "https://www.usgs.gov/3d-elevation-program/3dep-spatial-metadata",
+      "kind": "inventory",
+      "notes": "Published point-cloud and source DEM footprints; GeoPackage for spatial queries; check publication fields."
+    },
+    {
+      "id": "usgs-lidarexplorer",
+      "region": "US",
+      "name": "USGS LidarExplorer",
+      "url": "https://www.usgs.gov/tools/lidarexplorer",
+      "kind": "point-cloud",
+      "notes": "National map search, visualization and downloads; original LAS/LAZ preferred."
+    },
+    {
+      "id": "usgs-aws",
+      "region": "US",
+      "name": "USGS 3DEP AWS",
+      "url": "https://registry.opendata.aws/usgs-lidar/",
+      "kind": "point-cloud",
+      "notes": "Cloud access; distinguish public EPT and requester-pays source data."
+    },
+    {
+      "id": "usiei",
+      "region": "US",
+      "name": "US Interagency Elevation Inventory",
+      "url": "https://www.coast.noaa.gov/inventory/",
+      "kind": "inventory",
+      "notes": "Cross-agency footprints, date, accuracy and spacing; includes topobathymetry and IfSAR."
+    },
+    {
+      "id": "noaa",
+      "region": "US",
+      "name": "NOAA Digital Coast",
+      "url": "https://coast.noaa.gov/digitalcoast/data/",
+      "kind": "point-cloud",
+      "notes": "Coastal and inland acquisitions, including Great Lakes; dataset-specific terms and coverage."
+    },
+    {
+      "id": "noaa-bulk",
+      "region": "US",
+      "name": "NOAA bulk LiDAR index",
+      "url": "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/index.html",
+      "kind": "point-cloud",
+      "notes": "Bulk LAZ, custom subset links, tile indexes and survey reports where provided."
+    },
+    {
+      "id": "mi-misail",
+      "region": "US-MI",
+      "name": "Michigan MiSAIL",
+      "url": "https://www.michigan.gov/dtmb/services/maps/misail",
+      "kind": "inventory",
+      "notes": "Statewide QL2 baseline 2015–2020 and state program updates; follow USGS download instructions."
+    },
+    {
+      "id": "mi-kent",
+      "region": "US-MI",
+      "name": "Kent County GIS",
+      "url": "https://www.kentcountymi.gov/246/Geographic-Information-System-GIS",
+      "kind": "inventory",
+      "notes": "County GIS contact and open data portal; ask about newer local acquisitions; no specific extra LiDAR release verified."
+    },
+    {
+      "id": "mi-kent-2017",
+      "region": "US-MI",
+      "name": "Kent County 2017–2018 USGS baseline",
+      "url": "https://portal.opentopography.org/usgsDataset?dsid=USGS_LPC_MI_31Co_Kent_2016_LAS_2019",
+      "kind": "point-cloud",
+      "notes": "QL2 reference; 8,357,257,040 returns across project; coverage must be checked per parcel."
+    },
+    {
+      "id": "usgs-fy25",
+      "region": "US",
+      "name": "USGS FY25 selected projects",
+      "url": "https://www.usgs.gov/3d-national-topography-model/fy25-3dep-data-collaboration-announcement-dca-selected-projects",
+      "kind": "planned-projects",
+      "notes": "Includes Kent County QL1 selection; not proof of released data."
+    },
+    {
+      "id": "wi",
+      "region": "US-WI",
+      "name": "Wisconsin State Cartographer LiDAR",
+      "url": "https://www.sco.wisc.edu/data/elevationlidar/",
+      "kind": "point-cloud",
+      "notes": "County and statewide discovery via GeoData@Wisconsin."
+    },
+    {
+      "id": "in",
+      "region": "US-IN",
+      "name": "Indiana Spatial Data Portal",
+      "url": "https://gis.iu.edu/s/isdp/page/datasetinfo",
+      "kind": "point-cloud",
+      "notes": "Statewide elevation and LiDAR datasets; check metadata for epoch and coverage."
+    },
+    {
+      "id": "in-dates",
+      "region": "US-IN",
+      "name": "Indiana 3DEP collection dates",
+      "url": "https://gisdata.in.gov/server/rest/services/Indiana_Statewide_3DEP_Lidar_Dates/MapServer",
+      "kind": "inventory",
+      "notes": "Collection date and tile coverage map service."
+    },
+    {
+      "id": "oh",
+      "region": "US-OH",
+      "name": "Ohio OGRIP LiDAR",
+      "url": "https://das.ohio.gov/technology-and-strategy/ogrip/LidarDownloads",
+      "kind": "point-cloud",
+      "notes": "3DEP and other state downloads; read tile metadata."
+    },
+    {
+      "id": "il",
+      "region": "US-IL",
+      "name": "Illinois Height Modernization",
+      "url": "https://clearinghouse.isgs.illinois.edu/data/elevation/lidar/",
+      "kind": "point-cloud",
+      "notes": "State geologic survey LiDAR download application."
+    },
+    {
+      "id": "mn",
+      "region": "US-MN",
+      "name": "Minnesota MnTOPO",
+      "url": "https://www.dnr.state.mn.us/maps/mntopo/index.html",
+      "kind": "inventory",
+      "notes": "State elevation explorer; see second-generation access guide."
+    },
+    {
+      "id": "mn-access",
+      "region": "US-MN",
+      "name": "MnTOPO data access",
+      "url": "https://mntopo.gis.data.mn.gov/help-page/site/access/",
+      "kind": "point-cloud",
+      "notes": "Second-generation LiDAR and STAC catalog links."
+    },
+    {
+      "id": "pa",
+      "region": "US-PA",
+      "name": "Pennsylvania Spatial Data Access",
+      "url": "https://www.pasda.psu.edu/",
+      "kind": "point-cloud",
+      "notes": "LiDAR Navigator and elevation datasets."
+    },
+    {
+      "id": "ny",
+      "region": "US-NY",
+      "name": "New York GIS LiDAR",
+      "url": "https://gis.ny.gov/node/171",
+      "kind": "point-cloud",
+      "notes": "Survey listings and bulk download."
+    },
+    {
+      "id": "ot",
+      "region": "GLOBAL",
+      "name": "OpenTopography",
+      "url": "https://portal.opentopography.org/dataCatalog",
+      "kind": "point-cloud",
+      "notes": "Research and regional datasets; account, quota and license constraints vary; NOAA access currently restricted to academic users."
+    },
+    {
+      "id": "ca",
+      "region": "CA",
+      "name": "NRCan CanElevation point clouds",
+      "url": "https://open.canada.ca/data/en/dataset/7069387e-9986-4297-9f55-0288e9676947",
+      "kind": "point-cloud",
+      "notes": "Project/tile indexes and LAS downloads; Open Government Licence Canada; partial national coverage."
+    },
+    {
+      "id": "ca-aws",
+      "region": "CA",
+      "name": "CanElevation AWS",
+      "url": "https://registry.opendata.aws/canelevation-pointcloud/",
+      "kind": "point-cloud",
+      "notes": "Cloud point-cloud access; verify project coverage and formats."
+    },
+    {
+      "id": "gb-eng",
+      "region": "GB-ENG",
+      "name": "England Environment Agency time-stamped LiDAR",
+      "url": "https://www.data.gov.uk/dataset/977a4ca4-1759-4f26-baa7-b566bd7ca7bf/lidar-point-cloud",
+      "kind": "point-cloud",
+      "notes": "Survey epochs and point-cloud archives; check site-specific coverage."
+    }
+  ]
+}
