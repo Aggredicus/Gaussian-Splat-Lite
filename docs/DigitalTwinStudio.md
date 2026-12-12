@@ -1,0 +1,45 @@
+# Digital Twin Studio (experimental fork extension)
+
+## Start
+
+From this fork, install dependencies, build WASM and run the existing Vite development server:
+
+```sh
+npm ci
+npm run build:wasm
+npm run dev
+```
+
+Open the studio at http://localhost:8080/studio/. The existing viewer and converter remain unchanged apart from a navigation link. The Vite site build includes the studio.
+
+## Workflow
+
+1. Paste lead addresses, one per line. Select a reference address and open the map in a new tab. Save the existing site before starting a new one; changing the reference selector alone does not transfer its data.
+2. Import a single-file PLY, SPZ, SOG or RAD Gaussian model. Adjust scale, height and orientation against a known measurement. The main viewer remains the preferred tool for streamed or split assets.
+3. Add authorized drone photos or videos to the local capture queue. Preview captures or extract a video frame at the current playhead. Export the capture ZIP for offline reconstruction.
+4. Orbit or switch to walk mode (drag to look, WASD or touch arrows). Walk uses the proposed terrain height where available; there is no captured-building collision detection.
+5. Draw freehand on the proposed terrain with optional rotated square-grid snapping. Raise, lower or smooth the terrain using radius and strength. Mark problem areas or mask captured splats in spherical regions. Masks preserve the original source file. Use visibility switches and undo to compare alternatives.
+6. Save a project ZIP containing the original model, capture files and versioned JSON layers. Reopen that archive in the studio. Export layers JSON, terrain OBJ and a screenshot independently. The ZIP has a 150 MiB raw asset limit for the prototype; large models should remain separate. Do not commit private customer captures or addresses to a public repository.
+
+## What this version does not do
+
+- No image-to-splat training, automated geocoding, parcel lookup, public imagery download, LiDAR import, background sync, automatic camera calibration, collision mesh extraction, or direct Gaussian geometry sculpting.
+- The editable 40 x 40 nominal-meter terrain starts flat. It is a proposed design surface, not a surveyed representation of the property. Grid spacing and model scale are not measurements until calibrated.
+- The original Gaussian capture is a visual observation layer, not a CAD mesh. SDF masks are non-destructive appearance edits. The OBJ contains only the proposed terrain. Freehand paths and problem markers live in the JSON.
+- Capture ZIP does not itself produce a trained model. For a first offline pipeline, unpack the permitted photos/video and process them with COLMAP and Nerfstudio Splatfacto; export a Gaussian PLY and import it into the studio. See https://docs.nerf.studio/nerfology/methods/splat.html for requirements.
+- Google Street View is reference-only; do not screenshot or reconstruct imagery in violation of Google terms. Prefer your own authorized captures and openly licensed geospatial data. See https://developers.google.com/maps/documentation/streetview/policies and https://www.usgs.gov/the-national-map-data-delivery/gis-data-download.
+
+## Integration contract for 3D Terrain Analysis
+
+The version-1 manifest has a local Y-up frame, nominal meters, an explicit non-georeferenced flag, separate observed model metadata, terrain height samples, design strokes, problem markers, mask spheres, grid settings, visibility and camera pose. The ZIP maps media entries by index under captures/ and stores the original model at model. A later migration should add a surveyed local ENU origin, CRS/vertical datum, control points, reconstruction provenance, per-asset versioning, a tiled DEM and a scene registration transform. Do not silently interpret nominal coordinates as geodetic positions.
+
+For a later GPU reconstruction service, expose a local-only job API that accepts authorized capture sets, streams camera-registration and optimization progress, publishes versioned splat checkpoints, and supports cancellation. Keep previous checkpoints and design layers stable when changing a capture; register all new models to the same surveyed frame before swapping. Treat incremental training and near-live feedback as performance targets, not implemented features.
+
+## Manual acceptance checklist
+
+- Open studio and existing viewer in WebGPU and WebGL2 fallback browsers.
+- Import a known Gaussian fixture; frame, orient, scale, walk and orbit.
+- Draw a freehand line and a snapped line; raise, lower, smooth and undo; place a marker and mask.
+- Save and reopen a project with an image, a video, a model and edits. Verify source files, address, heights, strokes, masks, visibility and camera restore.
+- Export capture ZIP, JSON, OBJ and PNG; inspect independently. Reject malformed/oversized archives.
+- Repeat pointer and touch controls on a phone. Confirm no asset network upload.
