@@ -24,6 +24,10 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 </div>
 
+## Digital Twin Studio (fork extension)
+
+Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The upstream demo linked above does not include this fork extension.
+
 ## Features
 
 | Focus | What you get |

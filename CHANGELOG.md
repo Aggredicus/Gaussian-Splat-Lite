@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Digital Twin Studio semantic inventory: inspect classified SOG object and part IDs, apply reversible hide/tint edits, attach landscape annotations and export CSV.
+
+### Added
+
+- Digital Twin Studio: local site capture intake, single-file Gaussian model viewing, walk controls, proposed terrain brushes, grid-based drawing, reversible masks, and project export.
+
 ## [1.11.1] - 2026-11-28
 
 ### Added
