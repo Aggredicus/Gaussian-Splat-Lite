@@ -55,6 +55,7 @@ let grid;
 let model;
 let modelFile;
 let modelBusy = false;
+let siteAddress = "";
 let media = [];
 let previewURL;
 let strokes = [];
@@ -65,7 +66,7 @@ let activeStroke;
 let drag;
 let lastPoint;
 const keys = new Set();
-const clock = new THREE.Clock();
+let previousTime = performance.now();
 const raycaster = new THREE.Raycaster();
 const pos = terrainGeometry.attributes.position;
 const heights = () => Array.from({length: COUNT}, (_, i) => pos.getY(i));
@@ -125,7 +126,7 @@ function rebuildDrawings() {
   drawings.visible = $("showDesign").checked;
 }
 function rebuildMasks() {
-  masks.clear();
+  for(const edit of [...masks.children])edit.removeFromParent();
   if (!model || !$("showMasks").checked) return;
   for (const spec of maskSpecs) {
     const edit = new SplatEdit({softEdge: .05});
@@ -147,9 +148,10 @@ function modelTransform() {
 async function loadModel(file) {
   if (!file || modelBusy) return;
   modelBusy = true;
-  const next = new SplatMesh({file});
+  let next;
   say("Loading " + file.name);
   try {
+    next = new SplatMesh({file});
     await next.initialized;
     if (model) { model.removeFromParent(); model.dispose(); }
     model = next;
@@ -160,7 +162,7 @@ async function loadModel(file) {
     say("Loaded " + file.name + " · " + model.numSplats + " Gaussians");
     return true;
   } catch (error) {
-    next.dispose();
+    next?.dispose();
     say("Model load failed: " + error.message);
     return false;
   } finally {
@@ -263,7 +265,7 @@ canvas.addEventListener("pointerdown",event=>{
   drag={id:event.pointerId,x:event.clientX,y:event.clientY};
   canvas.setPointerCapture(event.pointerId);
   if(tool==="walk") return;
-  if(!hit(event,terrain)){drag=undefined;return;}
+  if(!terrain.visible || !hit(event,terrain)){drag=undefined;return;}
   snapshot();
   lastPoint=undefined;
   if(tool==="draw"){activeStroke={color:$("color").value,points:[]};strokes.push(activeStroke);}
@@ -290,6 +292,11 @@ canvas.addEventListener("lostpointercapture",endDrag);
 function mode(){
   drag=undefined;activeStroke=undefined;lastPoint=undefined;keys.clear();
   controls.enabled=$("tool").value==="orbit";
+  if($("tool").value==="walk" && terrain.visible){
+    const groundRay=new THREE.Raycaster(new THREE.Vector3(camera.position.x,1000,camera.position.z),new THREE.Vector3(0,-1,0));
+    const ground=groundRay.intersectObject(terrain,false)[0];
+    if(ground)camera.position.y=ground.point.y+1.65;
+  }
   $("move").style.display=$("tool").value==="walk"?"grid":"none";
   if(controls.enabled){
     controls.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5));
@@ -317,7 +324,9 @@ function resize(){
 }
 new ResizeObserver(resize).observe($("viewport"));
 renderer.setAnimationLoop(()=>{
-  const dt=Math.min(clock.getDelta(),.05);
+  const now=performance.now();
+  const dt=Math.min((now-previousTime)/1000,.05);
+  previousTime=now;
   if(controls.enabled) controls.update();
   else if($("tool").value==="walk" && keys.size){
     const f=camera.getWorldDirection(new THREE.Vector3());f.y=0;f.normalize();
@@ -326,6 +335,9 @@ renderer.setAnimationLoop(()=>{
     if(keys.has("w"))direction.add(f);if(keys.has("s"))direction.sub(f);
     if(keys.has("d"))direction.add(r);if(keys.has("a"))direction.sub(r);
     camera.position.addScaledVector(direction.normalize(),dt*2);
+    const groundRay = new THREE.Raycaster(new THREE.Vector3(camera.position.x,1000,camera.position.z),new THREE.Vector3(0,-1,0));
+    const ground=groundRay.intersectObject(terrain,false)[0];
+    if(ground && terrain.visible)camera.position.y=ground.point.y+1.65;
   }
   renderer.render(scene,camera);
 });
@@ -370,7 +382,7 @@ function street(){
   $("street").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent($("address").value);
 }
 function manifest(){
-  return {schema:"gsl-digital-twin",version:1,site:$("site").value,address:$("address").value,
+  return {schema:"gsl-digital-twin",version:1,site:$("site").value,address:siteAddress,
     coordinateSystem:{axes:"X right, Y up, Z depth",units:"nominal meters",georeferenced:false},
     terrain:{size:SIZE,segments:SEGMENTS,heights:heights(),provenance:"proposed, not surveyed"},
     strokes,markers,masks:maskSpecs,grid:gridSettings(),
@@ -428,7 +440,8 @@ async function restore(file){
   if(p.address && ![...$("address").options].some(o=>o.value===p.address)){
     $("addresses").value+=($("addresses").value?"\n":"")+String(p.address);addresses();
   }
-  $("address").value=p.address||"";street();
+  siteAddress=String(p.address||"");
+  $("address").value=siteAddress;street();
   media=restoredMedia;preview();mediaList();
   if(p.model)for(const id of ["scale","yaw","offset","orientation"])$(id).value=p.model[id];
   for(const id of ["spacing","angle"])$(id).value=p.grid?.[id]??(id==="spacing"?1:0);
@@ -443,12 +456,20 @@ async function restore(file){
 }
 const run = fn => async () => {try{await fn();}catch(error){say(error.message||String(error));}};
 $("applyAddresses").onclick=addresses;
-$("address").onchange=street;
+$("address").onchange=()=>{
+  street();
+  if(!siteAddress && !modelFile && !media.length && !history.length){
+    siteAddress=$("address").value;
+    $("site").value=siteAddress;
+  } else if($("address").value!==siteAddress) say("Reference changed. Save your current site, then choose New empty site to switch projects.");
+};
 $("newSite").onclick=()=>{
   if(modelBusy||!confirm("Start a new site? Save the current project first if needed."))return;
   removeModel();preview();media=[];mediaList();history=[];
   applyEdits({heights:Array(COUNT).fill(0),strokes:[],masks:[],markers:[]});
-  $("site").value=$("address").value;
+  siteAddress=$("address").value;
+  $("site").value=siteAddress;
+  for(const [id,value] of Object.entries({scale:1,yaw:0,offset:0,orientation:"0"}))$(id).value=value;
   say("New site: blank proposed terrain");
 };
 $("model").onchange=run(async()=>{const f=$("model").files[0];if(await loadModel(f))frameModel();$("model").value="";});
