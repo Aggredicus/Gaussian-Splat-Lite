@@ -37,6 +37,15 @@ jobs:
       - run: node scripts/check-pages.js
         env:
           GSL_SITE_BASE: /${{ github.event.repository.name }}/
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/gsl-browser" --no-package-lock --no-save playwright@1.56.1
+          node "$RUNNER_TEMP/gsl-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Mobile browser smoke test
+        run: node scripts/smoke-pages.js
+        env:
+          GSL_SITE_BASE: /${{ github.event.repository.name }}/
+          GSL_PLAYWRIGHT_ROOT: ${{ runner.temp }}/gsl-browser
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site-dist
