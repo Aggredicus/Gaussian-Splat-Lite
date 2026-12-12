@@ -67,3 +67,33 @@ export function contours(h,size,segments,interval=.5,offset=0){
   }
   return lines;
 }
+
+export function traceCatchment(downstream, index, size, segments) {
+  const count=gridCount(size,segments),n=segments+1,step=size/segments;
+  if(downstream.length!==count||!Number.isInteger(index)||index<0||index>=count)throw new Error("Invalid catchment selection");
+  const heads=new Int32Array(count).fill(-1),next=new Int32Array(count).fill(-1);
+  for(let i=0;i<count;i++){
+    const d=downstream[i];
+    if(!Number.isInteger(d)||d< -1||d>=count||d===i)throw new Error("Invalid flow graph");
+    if(d>=0){next[i]=heads[d];heads[d]=i;}
+  }
+  const path=[],pathSeen=new Uint8Array(count);
+  let terminal=index;
+  for(let i=index;i>=0;i=downstream[i]){
+    if(pathSeen[i])throw new Error("Cyclic flow graph");
+    pathSeen[i]=1;path.push(i);terminal=i;
+  }
+  const mask=new Uint8Array(count),stack=[index];
+  mask[index]=1;
+  let area=0,samples=0;
+  while(stack.length){
+    const i=stack.pop(),r=Math.floor(i/n),c=i%n;
+    area+=step*step*(r===0||r===segments?.5:1)*(c===0||c===segments?.5:1);samples++;
+    for(let j=heads[i];j>=0;j=next[j]){
+      if(mask[j])throw new Error("Cyclic flow graph");
+      mask[j]=1;stack.push(j);
+    }
+  }
+  const row=Math.floor(terminal/n),col=terminal%n;
+  return {mask,path,area,samples,terminal,terminalType:row===0||row===segments||col===0||col===segments?"boundary":"interior"};
+}
