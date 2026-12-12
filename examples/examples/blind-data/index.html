@@ -6,6 +6,7 @@
     <title>Blind Data · Gaussian Splat Lite</title>
     <link rel="icon" href="../../favicon.svg" />
     <link rel="stylesheet" href="./blindData.css" />
+      <style>.example-startup{position:fixed;z-index:20;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:22px;text-align:center;background:#111914;color:#e7ede8;font:14px system-ui}.example-startup[hidden]{display:none!important}.example-startup p{max-width:34ch;overflow-wrap:anywhere;color:#b9c8be}.example-startup button,.example-startup a{min-height:44px;padding:12px;border-radius:9px;border:1px solid #527058;background:#253d2a;color:#d7edce;text-decoration:none;font:inherit}</style>
   </head>
   <body>
     <main id="viewport" aria-label="Interactive model"></main>
@@ -153,6 +154,15 @@
 
     <div id="performance-tooltip" class="performance-tooltip" role="tooltip" popover="manual"></div>
     <p id="backend-message" role="status" hidden></p>
-    <script type="module" src="./blindData.js"></script>
+    <div class="example-startup" id="example-startup" role="status"><strong>Starting example…</strong><p>Preparing graphics and the model decoder.</p><button id="example-reload" type="button" hidden>Reload example</button><a href="../../../studio/" target="_top">Open Digital Twin Studio</a></div>
+    <script type="module">
+      const boot=document.getElementById("example-startup");
+      const retry=document.getElementById("example-reload");
+      retry.onclick=()=>location.reload();
+      const timer=setTimeout(()=>{boot.querySelector("p").textContent="Initialization is taking longer than expected.";retry.hidden=false;},20000);
+      try{await import("./blindData.js");boot.hidden=true;}
+      catch(error){boot.querySelector("strong").textContent="Example could not start";boot.querySelector("p").textContent=error.message||String(error);retry.hidden=false;console.error(error);}
+      finally{clearTimeout(timer);}
+    </script>
   </body>
 </html>
