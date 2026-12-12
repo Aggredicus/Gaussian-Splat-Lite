@@ -28,6 +28,8 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The upstream demo linked above does not include this fork extension.
 
+The studio combines classified Gaussian captures, local classified LAS point clouds, editable LiDAR-derived terrain, contours and drainage screening, estimated cut/fill, and manual landmark alignment. Start with **Load synthetic LiDAR test site** to explore without downloading any survey. For real sites, see the [LiDAR acquisition and local preparation guide](docs/LidarAcquisition.md) and [regional/national source catalog](lidar/sources.json). Browser, PDAL and GPU acceptance tests remain required.
+
 ## Features
 
 | Focus | What you get |
