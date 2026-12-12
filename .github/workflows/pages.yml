@@ -2,13 +2,15 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,6 +49,7 @@ jobs:
           GSL_SITE_BASE: /${{ github.event.repository.name }}/
           GSL_PLAYWRIGHT_ROOT: ${{ runner.temp }}/gsl-browser
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: site-dist
   deploy:
