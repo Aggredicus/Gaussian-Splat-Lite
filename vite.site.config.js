@@ -9,6 +9,8 @@ import { converterAliases } from "./scripts/converter-aliases.js";
 
 export default defineConfig({
   appType: "mpa",
+  // GitHub Pages publishes a project below /<repository>/, not the domain root.
+  base: process.env.GSL_SITE_BASE || "/",
   plugins: [
     converterPages(),
     arraybuffer(),
