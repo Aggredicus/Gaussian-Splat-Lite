@@ -18,7 +18,7 @@ import { semanticKey, semanticLabel, semanticOptions, upsertSemanticRecord, vali
 
 import { TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_COUNT, gridCount, terrainDifference, validateTerrain } from "./ground-grid.js";
 
-import { analyzeTerrain, contours } from "./terrain-analysis.js";
+import { analyzeTerrain, contours, traceCatchment } from "./terrain-analysis.js";
 import { parseLas, className, classColor, MAX_LAS_BYTES } from "./las-reader.js";
 
 import { fitRegistration, transformPoint, validatePairs } from "./registration.js";
@@ -92,8 +92,8 @@ let previousTime = performance.now();
 const raycaster = new THREE.Raycaster();
 let pos = terrainGeometry.attributes.position;
 const heights = () => Array.from({length: COUNT}, (_, i) => pos.getY(i));
-const analysisGroup=new THREE.Group();
-scene.add(analysisGroup);
+const analysisGroup=new THREE.Group(),catchmentGroup=new THREE.Group();
+scene.add(analysisGroup,catchmentGroup);
 let analysisResult=null;
 let lasData=null,lasFile=null,lasMesh=null;
 let projectEpoch=0;
@@ -101,7 +101,8 @@ let registrationPairs=[],pendingControl=null;
 
 function invalidateAnalysis(){
   analysisResult=null;
-  disposeGroup(analysisGroup);
+  disposeGroup(analysisGroup);disposeGroup(catchmentGroup);
+  $("catchmentStatus").textContent="No catchment selected.";
   $("analysisStatus").textContent="Analysis not calculated or terrain changed. Recalculate.";
 }
 function setTerrainDimensions(size,segments){
@@ -176,6 +177,31 @@ function runAnalysis(){
     surface:$("analysisSurface").value,method:"strict downhill D8, clipped local tile",summary:q,
     slopeDegrees:Array.from(result.slope),downstream:Array.from(result.downstream),contributingArea:Array.from(result.accumulation),
     contourInterval:interval,contours:lines};
+}
+function pickCatchment(event){
+  try{
+    if(!analysisResult)runAnalysis();
+    const target=analysisResult.surface==="baseline"?groundMesh:terrain;
+    if(!target.visible){say("Show the selected terrain surface first");return;}
+    const p=hit(event,target);
+    if(!p){say("No terrain point selected");return;}
+    const n=SEGMENTS+1,step=SIZE/SEGMENTS;
+    const col=Math.max(0,Math.min(SEGMENTS,Math.round((p.x+SIZE/2)/step)));
+    const row=Math.max(0,Math.min(SEGMENTS,Math.round((p.z+SIZE/2)/step)));
+    const index=row*n+col,result=traceCatchment(analysisResult.downstream,index,SIZE,SEGMENTS);
+    const samples=analysisHeights(), xyz=i=>[-SIZE/2+(i%n)*step,samples[i]+.12,-SIZE/2+Math.floor(i/n)*step];
+    const vertices=[],indices=[];
+    for(let i=0;i<COUNT;i++)if(result.mask[i]){vertices.push(...xyz(i));indices.push(i);}
+    disposeGroup(catchmentGroup);
+    catchmentGroup.add(new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(vertices,3)),
+      new THREE.PointsMaterial({size:Math.max(.13,step*.4),color:0x48c1ff,depthTest:false})));
+    const path=result.path.map(i=>new THREE.Vector3(...xyz(i)));
+    catchmentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path),new THREE.LineBasicMaterial({color:0xffd16f,depthTest:false})));
+    const pin=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.15,step*.3),12,8),new THREE.MeshBasicMaterial({color:0xffd16f,depthTest:false}));
+    pin.position.fromArray(xyz(index));catchmentGroup.add(pin);
+    analysisResult.catchment={index,area:result.area,terminal:result.terminal,terminalType:result.terminalType,upstreamIndices:indices,path:result.path};
+    $("catchmentStatus").textContent=(groundBaseline?"":"Nominal · ")+result.area.toFixed(1)+" m² upstream · "+result.path.length+" path samples · "+result.terminalType+" terminal. Blue: contributing samples; gold: downstream path.";
+  }catch(error){say(error.message||String(error));}
 }
 function clearLas(){
   clearRegistration();
@@ -572,6 +598,7 @@ canvas.addEventListener("pointerdown",event=>{
   if(tool==="inspect"){inspectSemantic(event);return;}
   if(tool==="inspectLas"){inspectLas(event);return;}
   if(tool==="regSource"||tool==="regTarget"){pickRegistration(event,tool);return;}
+  if(tool==="catchment"){pickCatchment(event);return;}
   if(tool==="hide" || tool==="mark"){
     const p=(model && model.visible ? hit(event,model):undefined) || (tool==="mark"?hit(event,terrain):undefined);
     if(!p){say("No surface selected");return;}
@@ -950,6 +977,7 @@ $("lasExport").onclick=()=>{if(lasFile)download(lasFile.name,lasFile,"applicatio
 $("lasRemove").onclick=()=>{if(lasFile&&confirm("Remove point cloud and control pairs from this project? Original file is unchanged.")){projectEpoch++;clearLas();}};
 for(const id of ["analysisSurface","analysisMode","contourInterval"])$(id).onchange=invalidateAnalysis;
 $("analyze").onclick=run(runAnalysis);
+$("traceCatchment").onclick=run(()=>{if(!analysisResult)runAnalysis();$("tool").value="catchment";mode();say("Tap the selected terrain to trace its local upstream area");});
 $("analysisExport").onclick=run(()=>{if(!analysisResult)throw new Error("Calculate current analysis before export");download("terrain-analysis.json",JSON.stringify(analysisResult),"application/json");});
 $("showGround").onchange=()=>{groundMesh.visible=Boolean(groundBaseline)&&$("showGround").checked;};
 $("resetGround").onclick=()=>{if(groundBaseline){snapshot();applyHeights(groundBaseline.heights);}};
