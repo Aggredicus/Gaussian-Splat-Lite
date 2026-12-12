@@ -35,7 +35,7 @@ try{
   await page.locator(".studio-entry a").waitFor({state:"visible",timeout:20000});
   assert.equal(await page.locator(".studio-entry").evaluate(e=>getComputedStyle(e).display),"grid");
   await page.goto(url+"studio/?webgl",{waitUntil:"domcontentloaded"});
-  await page.waitForFunction(()=>document.getElementById("boot").hidden,{timeout:60000}).catch(async error=>{
+  await page.waitForFunction(()=>document.getElementById("boot").hidden,undefined,{timeout:60000}).catch(async error=>{
     throw new Error("Studio failed to initialize: "+await page.locator("#boot").innerText()+"; "+error.message);
   });
   await page.locator("#quickDemo").click();
