@@ -1,5 +1,13 @@
 # Digital Twin Studio (experimental fork extension)
 
+## GitHub Pages deployment
+
+The public demo must publish `site-dist`, not the source tree. In the fork's Settings → Pages, choose GitHub Actions as the publishing source. If Actions is disabled for the fork, enable workflows in its Actions tab first. The `Deploy GitHub Pages` workflow builds WASM and the Vite site with the repository's public base, runs studio regression tests, verifies built entry points and linked assets, and runs a mobile Chromium WebGL2 synthetic-property smoke test before upload. After a successful deployment, use the Pages root or `/studio/`. Do not report the site live until the deploy step succeeds. The workflow does not deploy the local reconstruction worker or upload private site data.
+
+## Workspace navigation
+
+The studio has six focused tools: Site, LiDAR, Capture, Design, Analysis and Objects. Open a tab to reveal its tools; hide the panel for a larger viewport. Orbit, Walk and Frame are always accessible. On mobile the panel becomes a bottom sheet, with a side panel in short landscape view. Use Explore sample property on the Site tab to begin. Startup errors are displayed with a reload option; append `?webgl` to the studio URL to explicitly choose the WebGL2 backend.
+
 ## Start
 
 From this fork, install dependencies, build WASM and run the existing Vite development server:
