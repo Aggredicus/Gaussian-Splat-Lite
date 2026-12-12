@@ -14,7 +14,7 @@ Open the studio at http://localhost:8080/studio/. The existing viewer and conver
 
 ## LiDAR-first acquisition
 
-See [LiDAR acquisition](LidarAcquisition.md) for source quality, original classified point-cloud retrieval and the local Kent County subset tool. A derived ground grid can now be imported; raw point-cloud visualization and automatic capture registration are not implemented.
+See [LiDAR acquisition](LidarAcquisition.md) for source quality, original classified point-cloud retrieval and the local Kent County subset tool. A derived ground grid and native-detail uncompressed classified LAS can now be imported, analyzed, and manually aligned with a Gaussian capture using matching landmarks. See the linked guide for limits.
 
 ## Workflow
 
@@ -27,15 +27,15 @@ See [LiDAR acquisition](LidarAcquisition.md) for source quality, original classi
 
 ## What this version does not do
 
-- No integrated image-to-splat training, automated geocoding, parcel lookup, public imagery download, raw LiDAR point-cloud import, background sync, automatic camera calibration, collision mesh extraction, or direct Gaussian geometry sculpting.
-- The editable 40 x 40 terrain starts flat unless a metric LiDAR ground grid is imported. It is a proposed design surface, not a surveyed representation of the property. Grid spacing and model scale are not measurements until calibrated.
+- No integrated image-to-splat training, automated geocoding, parcel lookup, public imagery download, LAZ decompression or streamed LiDAR import, background sync, automatic camera calibration, collision mesh extraction, or direct Gaussian geometry sculpting.
+- The editable terrain defaults to 40 × 40 m, with square sizes from 10–200 m and 10–200 segments per side. It starts flat unless a metric ground grid is imported. It is a proposed design surface, not a surveyed representation of the property. Grid spacing and model scale are not measurements until calibrated.
 - The original Gaussian capture is a visual observation layer, not a CAD mesh. SDF masks are non-destructive appearance edits. The OBJ contains only the proposed terrain. Freehand paths and problem markers live in the JSON.
 - Capture ZIP does not itself produce a trained model. For a first offline pipeline, unpack the permitted photos/video and process them with COLMAP and Nerfstudio Splatfacto; export a Gaussian PLY and import it into the studio. See https://docs.nerf.studio/nerfology/methods/splat.html for requirements.
 - Google Street View is reference-only; do not screenshot or reconstruct imagery in violation of Google terms. Prefer your own authorized captures and openly licensed geospatial data. See https://developers.google.com/maps/documentation/streetview/policies and https://www.usgs.gov/the-national-map-data-delivery/gis-data-download.
 
 ## Integration contract for 3D Terrain Analysis
 
-The version-1 manifest supports a nominal local Y-up frame or an optional metric ground baseline with documented source frame, separate observed model metadata, terrain height samples, design strokes, problem markers, mask spheres, grid settings, visibility and camera pose. The ZIP maps media entries by index under captures/ and stores the original model at model. A later migration should add a surveyed local ENU origin, CRS/vertical datum, control points, reconstruction provenance, per-asset versioning, a tiled DEM and a scene registration transform. Do not silently interpret nominal coordinates as geodetic positions.
+The version-1 and version-2 manifests support a nominal local Y-up frame or an optional metric ground baseline with documented source frame, separate observed model metadata, terrain height samples, design strokes, problem markers, mask spheres, grid settings, visibility and camera pose. The ZIP maps media entries by index under captures/ and stores the original model at model. Version 2 adds variable dimensions, the optional original LAS at lidar.las, manual registration pairs and horizontal offsets. The local frame is projected east-up-south, not a surveyed ENU frame unless independently established. A later migration should add verified survey control, reconstruction provenance, per-asset versioning and tiled terrain. Do not silently interpret nominal coordinates as geodetic positions.
 
 For a later GPU reconstruction service, expose a local-only job API that accepts authorized capture sets, streams camera-registration and optimization progress, publishes versioned splat checkpoints, and supports cancellation. Keep previous checkpoints and design layers stable when changing a capture; register all new models to the same surveyed frame before swapping. Treat incremental training and near-live feedback as performance targets, not implemented features.
 
@@ -58,4 +58,4 @@ Validation: run `node --test test/studio-semantic.test.js` for the pure annotati
 
 ## LiDAR ground layer
 
-See [LiDAR acquisition](LidarAcquisition.md#import-a-lidar-derived-ground-surface-into-the-studio). Import into a fresh site; preserve the original baseline, sculpt the proposed surface, view estimated cut/fill and save both in the project archive. The terrain frame does not establish Gaussian capture alignment. The original 40 m tile size is retained for archive compatibility.
+See [LiDAR acquisition](LidarAcquisition.md#import-a-lidar-derived-ground-surface-into-the-studio). Import into a fresh site; preserve the original baseline, sculpt the proposed surface, view estimated cut/fill and save both in the project archive. The terrain frame does not establish Gaussian capture alignment. The original 40 m tile remains the default and version-1 compatibility path. Version 2 handles larger/smaller grids, point clouds and horizontal capture offsets.
