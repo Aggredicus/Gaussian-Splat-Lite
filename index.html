@@ -11,10 +11,13 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/examples/favicon.svg"
+      href="./examples/favicon.svg"
     />
-    <link rel="stylesheet" href="/examples/viewer/viewer.css" />
-  </head>
+    <link rel="stylesheet" href="./examples/viewer/viewer.css" />
+    <style>
+    .studio-entry{display:grid;gap:.45rem;text-align:left;margin:1rem 0;padding:1rem;border:1px solid #455747;border-radius:12px;background:#17251e;color:#dcece0}.studio-entry-kicker{font-size:.65rem;font-weight:700;letter-spacing:.12em;color:#b8e782}.studio-entry strong{font-size:1.05rem}.studio-entry p{font-size:.82rem;line-height:1.45;margin:0;color:#b9c7bc}.studio-entry a{display:flex;justify-content:center;min-height:44px;text-decoration:none}.boot-error{margin:.75rem 0;padding:.8rem;border:1px solid #b07853;border-radius:8px;background:#36251c;color:#ffddbe;font-size:.85rem}.boot-error a{color:inherit}
+  </style>
+</head>
   <body>
     <div id="viewport" aria-hidden="true"></div>
 
@@ -163,6 +166,7 @@
             </svg>
           </div>
           <p class="eyebrow">Gaussian Splatting Viewer</p>
+          <p id="viewer-boot-error" class="boot-error" role="alert" hidden></p>
           <h1 id="viewer-title">Drop a splat file here</h1>
           <p class="empty-description">
             Choose a <strong>.ply</strong>, <strong>.spz</strong>,
@@ -210,10 +214,15 @@
             </button>
           </form>
           <p class="url-hint">Stream RAD, SOG lod-meta.json, or LCC2 scenes. Remote hosts must allow CORS; single-file RAD streaming requires byte-range requests.</p>
+          <div class="studio-entry">
+            <span class="studio-entry-kicker">LANDSCAPE &amp; TERRAIN</span>
+            <strong>Digital Twin Studio</strong>
+            <p>Explore LiDAR, terrain design and Gaussian captures in one workspace. Start with a built-in test site.</p>
+            <a class="button button-primary" href="./studio/">Open Studio →</a>
+          </div>
           <div class="viewer-links">
+            <a class="button examples-link" href="./examples/">Model examples</a>
             <a class="button examples-link" href="./converter/">Converter</a>
-            <a class="button examples-link" href="./examples/">Examples</a>
-            <a class="button examples-link" href="./studio/">Digital Twin Studio</a>
           </div>
         </section>
       </main>
@@ -305,9 +314,16 @@
       }
     </script>
     <script type="module">
-      if (document.getElementById("source-panel-toggle").hidden)
-        await import("/examples/converter/preview.js");
-      else await import("/examples/viewer/openModel.js");
+      try {
+        if (document.getElementById("source-panel-toggle").hidden)
+          await import("./examples/converter/preview.js");
+        else await import("./examples/viewer/openModel.js");
+      } catch (error) {
+        const status = document.getElementById("viewer-boot-error");
+        status.hidden = false;
+        status.textContent = "Viewer could not start: " + (error.message || error) + ". Reload or try Digital Twin Studio.";
+        console.error(error);
+      }
     </script>
   </body>
 </html>
