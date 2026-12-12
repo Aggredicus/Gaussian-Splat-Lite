@@ -31,7 +31,8 @@ export function semanticOptions(splats) {
       const id = semanticKey(field, value);
       if (seen.has(id)) continue;
       seen.add(id);
-      result.push({ field, value, label: semanticLabel(splats, field, value) });
+      const label = typeof row.name === "string" && row.name.trim() ? row.name.slice(0, 240) : field + " " + value;
+      result.push({ field, value, label });
       if (result.length >= 4096) return result;
     }
   }
