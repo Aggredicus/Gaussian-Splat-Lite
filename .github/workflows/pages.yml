@@ -1,0 +1,56 @@
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/gaussian-splat-lite
+          key: pages-wasm-${{ runner.os }}-${{ hashFiles('rust/build_wasm.js', 'rust/Cargo.lock', 'c/build_wasm.js', 'c/**/CMakeLists.txt') }}
+      - run: npm ci
+      - run: node --test test/studio-*.test.js
+      - run: npm run build:wasm
+      - run: npm run build:site
+        env:
+          GSL_SITE_BASE: /${{ github.event.repository.name }}/
+      - run: node scripts/check-pages.js
+        env:
+          GSL_SITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
