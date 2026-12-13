@@ -237,3 +237,7 @@ Gaussian Splat Lite uses [Spark](https://github.com/sparkjsdev/spark) and [Super
 ## License
 
 Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](THIRD_PARTY_LICENSES.md) for attribution.
+
+### Terrain Explorer
+
+[Walk or fly through terrain](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer link requires the new Pages build.
