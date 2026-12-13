@@ -68,10 +68,16 @@ For every PR, complete the licensing section in the PR template, or explain why 
 
 For every candidate public or commercial release, record the commit, artifact hashes, dependency inventory/SBOM, exact licenses/notices, asset rights inventory, format-specific review, hosting/data handling, automated results, manual attribution inspection and reviewer disposition. Keep sensitive contracts private; record non-sensitive references to evidence. Commercial release approval requires a documented rights review, appropriate client agreements and hosting, and verified technical acceptance. If there is an unresolved material issue, withhold the affected release or exclude the affected component/data and verify exclusion. Review new provider terms, lockfile changes and upstream merges before promotion. If a rights issue is discovered after release, stop affected distribution as appropriate, preserve evidence, investigate, and publish a corrective release or remove the material. Git history may retain old material; history remediation is a separate authorized action.
 
-### Automation backlog (not yet enforced by CI)
+### Candidate release automation
 
-- Generate dependency/license inventories and SBOM from pinned lockfiles and inspect actual bundled JavaScript/WASM/native artifacts.
-- Fail packaging checks when required license files are missing or differ from reviewed source; inspect visible attribution links in browser smoke tests.
+The Pages candidate workflow now checks modification notices against the original fork base, packages exact source license/notice documents, records installed JavaScript package notices and dependency inventories, generates an npm CycloneDX SBOM plus Rust dependency metadata, and verifies candidate artifact hashes and credits links. It retains review inventories as CI evidence without uploading the application binary while rights review is open. The structural rights gate reads `licenses/release-rights.json`; any missing, pending or undocumented disposition blocks main-branch Pages publication. It is not a legal adjudicator and does not establish that a claimed exclusion actually removed all code or assets. Maintainers must review evidence against the actual artifact and invalidate affected decisions when code, dependencies, data or terms change. Separate npm/native distribution gates and required branch rules remain to be implemented. An existing deployment is not automatically withdrawn by the new workflow; promptly review and remove or suspend affected public content as appropriate.
+
+These changes require a successful candidate build and browser check before reporting implementation as verified. The upstream comparison covers modified existing files at the pinned baseline; new additions, renamed/binary files and other source obligations still require review.
+
+### Remaining automation backlog
+
+- Complete the shipped-component inventory and audit the actual bundled JavaScript/WASM/native artifacts against the generated npm/Rust dependency evidence.
+- Extend existing candidate Pages packaging and browser checks to npm/native distributions and complete manual attribution/format review.
 - Flag unreviewed dependencies, modified upstream files without notices, unregistered assets, restricted formats and missing provenance for human review.
 - Require the appropriate compliance and technical checks before release; configure repository rules where available. Do not use automated approval as a substitute for legal review.
 
@@ -81,15 +87,15 @@ Baseline: main commit `af0265e014d6c94bd74fd5c8076af1077227c2d8`, inspected Dece
 
 | Item | Current status | Required action |
 | --- | --- | --- |
-| Root LICENSE, NOTICE, third-party document | Present in source | Preserve; verify exact distribution copies and completeness. |
-| Modified upstream files | Not fully audited | Add prominent notices wherever required. |
-| Compiled website and package | Not cleared | Inspect site-dist and package; include required notices and visible credits. |
+| Root LICENSE, NOTICE, third-party document | Present in source; candidate packaging added | Verify candidate build and completeness. |
+| Modified upstream files | Candidate marks all 10 modified inherited paths in the reviewed fork delta | Verify CI and review future changes. |
+| Compiled website and package | Not cleared; candidate credits and packaging implemented | Verify actual compiled output and complete rights review. |
 | Bundled dependencies | Incomplete audit | Review all shipped components and generate SBOM. |
 | LCC2 | Restricted / unresolved | Review existing public distribution promptly; comply or exclude. Hold affected commercial release. |
 | Inherited demo and preview rights | Unverified | Confirm or replace/remove; do not treat upstream inclusion as clearance. |
 | Geographic data credits and exports | Partial | Verify source-specific obligations, carry attribution/provenance to exports. |
 | Commercial hosting and client agreements | Pending | Establish approved hosting, privacy and operational policies before customer deployment. |
-| CI licensing checks and release evidence | Planned | Implement automated checks, require review, and retain evidence. |
+| CI licensing checks and release evidence | Candidate Pages checks implemented; CI acceptance pending | Finish shipped-component review, npm/native gates and required repository rules. |
 
 ## Primary references
 
