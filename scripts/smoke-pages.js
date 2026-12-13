@@ -73,6 +73,15 @@ try{
   await page.locator("#walk").click();
   await page.waitForFunction(()=>document.getElementById("altitude").textContent==="1.65 m");
   assert.equal(await page.locator("#lift").isVisible(),false);
+  await page.goto(url+"licenses/",{waitUntil:"domcontentloaded"});
+  await page.getByRole("heading",{name:"Licenses & data sources",exact:true}).waitFor({state:"visible"});
+  assert.ok(await page.getByText("Data Organization Format originated from XGRIDS",{exact:true}).isVisible());
+  for(const name of ["Apache 2.0","NOTICE","Third-party notices","Dependency inventory","Release evidence and status"]){
+    const link=page.getByRole("link",{name,exact:true});
+    assert.ok(await link.isVisible());
+    const href=await link.getAttribute("href");
+    assert.equal((await page.request.get(new URL(href,page.url()).href)).status(),200);
+  }
   assert.deepEqual(errors,[],"Browser errors or broken assets");
   console.log("Mobile Pages smoke test passed: styled home, studio renderer, 8,922-point sample, contours, walk controls and dual-stick Explorer.");
 }finally{

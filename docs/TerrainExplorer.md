@@ -1,4 +1,4 @@
-# Terrain Explorer
+# First-person Explorer — Permaculture Terrain Explorer
 
 Open `/explorer/` from the deployed site's home or Studio. This standalone WebGL2 workspace uses a first-person camera and independent pointer-captured left (movement) and right (look) touch sticks. Walk follows the triangulated terrain at 1.65 m clearance; Drone flies horizontally at 12 m/s and follows terrain at adjustable 2–150 m clearance. Hold the up/down controls to adjust height. WASD, arrow keys and Q/E also work. Recenter restores the local center and north heading. Input resets on blur or pointer cancellation; movement is bounded to the loaded square. No real flight control, physical obstacle collision, or route guidance.
 

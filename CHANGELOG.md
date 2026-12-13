@@ -1,3 +1,4 @@
+<!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -6,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+- Add a dedicated software credits and data-source page, inherited-file change notices, exact license packaging, dependency evidence, artifact integrity checks and a fail-closed Pages rights-review gate. Public release clearance remains pending.
 
 - Refactor the studio into a responsive viewport-first workspace with task tabs, navigation shortcuts and visible graphics recovery. Build the Pages artifact with the project URL base and gate publishing on asset checks and a mobile Chromium smoke test.
 

@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,7 +8,7 @@
       name="description"
       content="A PLY, SPZ, SOG, RAD and LCC2 Gaussian Splatting viewer powered by Gaussian Splat Lite."
     />
-    <title>Gaussian Splat Lite · Gaussian Splatting Viewer</title>
+    <title>Permaculture Terrain Explorer · Gaussian Splatting Viewer</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -35,11 +36,11 @@
       ></div>
 
       <header class="toolbar">
-        <div class="brand" aria-label="Gaussian Splat Lite viewer">
+        <div class="brand" aria-label="Permaculture Terrain Explorer viewer">
           <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-copy">
-            <strong>Gaussian Splat <span class="brand-accent">Lite</span></strong>
-            <small>Gaussian Splatting Viewer</small>
+            <strong>Permaculture <span class="brand-accent">Terrain Explorer</span></strong>
+            <small>Powered by Gaussian Splat Lite</small>
           </span>
         </div>
 
@@ -214,9 +215,10 @@
             </button>
           </form>
           <p class="url-hint">Stream RAD, SOG lod-meta.json, or LCC2 scenes. Remote hosts must allow CORS; single-file RAD streaming requires byte-range requests.</p>
+          <p class="url-hint"><strong>Data Organization Format originated from XGRIDS.</strong> <a href="./licenses/">Separate LCC2 terms and software credits</a>.</p>
           <div class="studio-entry">
             <span class="studio-entry-kicker">LANDSCAPE &amp; TERRAIN</span>
-            <strong>Digital Twin Studio</strong>
+            <strong>Permaculture Terrain Explorer · Design Studio</strong>
             <p>Explore LiDAR, terrain design and Gaussian captures in one workspace. Start with a built-in test site.</p>
             <a class="button button-primary" href="./studio/">Open Studio →</a>
             <a class="button examples-link" href="./explorer/">Explore terrain · Walk or fly →</a>
@@ -224,6 +226,7 @@
           <div class="viewer-links">
             <a class="button examples-link" href="./examples/">Model examples</a>
             <a class="button examples-link" href="./converter/">Converter</a>
+            <a class="button examples-link" href="./licenses/">Licenses &amp; data sources</a>
           </div>
         </section>
       </main>
@@ -258,6 +261,7 @@
       </section>
 
       <footer class="statusbar">
+        <a href="./licenses/" style="pointer-events:auto;color:inherit;font-size:11px" aria-label="Licenses and data sources">Data Organization Format originated from XGRIDS · Credits</a>
         <span id="status-text" class="visually-hidden" aria-live="polite">Ready for a file or URL</span>
         <div id="file-meta" class="file-meta" hidden>
           <span id="file-name"></span>

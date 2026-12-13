@@ -1,8 +1,10 @@
+// Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes.
 import path from "node:path";
 import { defineConfig } from "vite";
 import arraybuffer from "vite-plugin-arraybuffer";
 import glsl from "vite-plugin-glsl";
 
+import { packageCompliance } from "./scripts/package-compliance.js";
 import { examples } from "./examples/catalog.js";
 import { converterPages } from "./examples/converter/vite.js";
 import { converterAliases } from "./scripts/converter-aliases.js";
@@ -13,6 +15,7 @@ export default defineConfig({
   base: process.env.GSL_SITE_BASE || "/",
   plugins: [
     converterPages(),
+    { name: "gsl-package-compliance", apply: "build", closeBundle() { packageCompliance(path.resolve(__dirname, "site-dist")); } },
     arraybuffer(),
     glsl({
       include: ["**/*.glsl"],
@@ -34,6 +37,7 @@ export default defineConfig({
         "converter/index.html",
         "studio/index.html",
         "explorer/index.html",
+        "licenses/index.html",
         "examples/index.html",
         ...examples.map(({ id }) => `examples/examples/${id}/index.html`),
       ],

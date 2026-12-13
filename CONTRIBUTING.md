@@ -1,3 +1,4 @@
+<!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 # Contributing
 
 ## Development setup
@@ -43,7 +44,7 @@ Review new or changed dependency install scripts and update `allowScripts` with 
 
 ## Licensing and data rights
 
-Follow the [licensing, attribution and data-use policy](docs/LicensingCompliance.md) for every change. Preserve upstream notices, add prominent modification notices to changed upstream files, review dependencies and assets before inclusion, and document evidence of rights for the intended distribution. Complete the PR licensing checklist or explain non-applicability. Escalate unresolved license questions to the maintainer; do not assume a public URL or a passing test grants redistribution rights. Keep private client evidence outside public Git. Release checks must include the actual compiled artifacts; the policy's automation backlog is not yet an enforced CI gate.
+Follow the [licensing, attribution and data-use policy](docs/LicensingCompliance.md) for every change. Preserve upstream notices, add prominent modification notices to changed upstream files, review dependencies and assets before inclusion, and document evidence of rights for the intended distribution. Complete the PR licensing checklist or explain non-applicability. Escalate unresolved license questions to the maintainer; do not assume a public URL or a passing test grants redistribution rights. Keep private client evidence outside public Git. Release checks must include the actual compiled artifacts; the candidate Pages workflow checks source modification notices, license artifacts and recorded rights dispositions; a pending rights item intentionally blocks new Pages publication. Manual review and separate npm/native safeguards remain necessary.
 
 ## Pull requests
 
