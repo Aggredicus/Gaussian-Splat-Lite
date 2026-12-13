@@ -1,7 +1,7 @@
 # Licensing, attribution and data-use compliance
 
 **Policy version:** 1.0 — December 13, 2026  
-**Scope:** Gaussian Splat Lite fork, Digital Twin Studio, Terrain Explorer, examples, local tools, dependencies, data, captures, project exports and published artifacts.
+**Scope:** Permaculture Terrain Explorer (independent Gaussian Splat Lite fork), Digital Twin Studio, first-person Explorer, examples, local tools, dependencies, data, captures, project exports and published artifacts.
 
 This is a contributor and release policy, not a replacement for any license or legal advice. The original [Apache 2.0 license](../LICENSE), [NOTICE](../NOTICE), [third-party notices](../THIRD_PARTY_LICENSES.md), asset-specific permissions and provider terms control. The project permits commercial use of the Apache-licensed software subject to its conditions; this does not establish that all bundled components, data or existing distributions are cleared. The stricter review and release safeguards below are project policy, not additional terms imposed on recipients of Apache-licensed code.
 
