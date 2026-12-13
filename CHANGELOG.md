@@ -8,6 +8,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Add a dedicated software credits and data-source page, inherited-file change notices, exact license packaging, dependency evidence, artifact integrity checks and a fail-closed Pages rights-review gate. Public release clearance remains pending.
+
 - Refactor the studio into a responsive viewport-first workspace with task tabs, navigation shortcuts and visible graphics recovery. Build the Pages artifact with the project URL base and gate publishing on asset checks and a mobile Chromium smoke test.
 
 - Digital Twin Studio: variable metric terrain tiles, uncompressed LAS class viewing and picking, contour/slope/D8 flow overlays and selectable catchments, manual Gaussian-to-LiDAR similarity alignment, local PDAL preparation CLI, and synthetic LiDAR demo fixture. Version-2 project archives preserve imported LAS and control pairs.
