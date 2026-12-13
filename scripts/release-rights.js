@@ -8,7 +8,7 @@ export function releaseBlockers(record) {
     if(!item||typeof item.id!=="string"||!item.id||seen.has(item.id)){blockers.push("Malformed or duplicate rights item");continue;}
     seen.add(item.id);
     if(!["approved","excluded"].includes(item.status))blockers.push(item.id+": "+(item.status??"missing status"));
-    else if(!["reviewer","reviewDate","evidenceRef","reviewedRef"].every(key=>typeof item[key]==="string"&&item[key].trim())||!/^\d{4}-\d{2}-\d{2}$/.test(item.reviewDate)||!item.scope?.trim())blockers.push(item.id+": missing review evidence");
+    else if(!["reviewer","reviewDate","evidenceRef","reviewedRef"].every(key=>typeof item[key]==="string"&&item[key].trim())||!/^\d{4}-\d{2}-\d{2}$/.test(item.reviewDate)||typeof item.scope!=="string"||!item.scope.trim())blockers.push(item.id+": missing review evidence");
   }
   for(const id of requiredRightsItems)if(!seen.has(id))blockers.push("Missing required rights item: "+id);
   return blockers;
