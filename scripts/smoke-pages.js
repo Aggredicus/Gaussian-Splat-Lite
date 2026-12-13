@@ -51,6 +51,27 @@ try{
   assert.ok(await page.locator("#move").isVisible(),"Walk controls hidden");
   await page.locator("#quickOrbit").click();
   assert.equal(await page.locator("#move").isVisible(),false);
+  await page.goto(url+"explorer/",{waitUntil:"domcontentloaded"});
+  await page.locator("#viewport canvas").waitFor({state:"visible",timeout:20000});
+  await page.waitForFunction(()=>document.getElementById("status").textContent.includes("800 m square"));
+  await page.locator("#drone").click();
+  await page.waitForFunction(()=>document.getElementById("altitude").textContent==="20.0 m");
+  assert.ok(await page.locator("#up").isVisible());
+  const left=await page.locator("#move").boundingBox();
+  await page.mouse.move(left.x+left.width/2,left.y+left.height/2);
+  await page.mouse.down();
+  await page.mouse.move(left.x+left.width/2,left.y+left.height*.15);
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  const right=await page.locator("#look").boundingBox();
+  await page.mouse.move(right.x+right.width/2,right.y+right.height/2);
+  await page.mouse.down();
+  await page.mouse.move(right.x+right.width*.9,right.y+right.height/2);
+  await page.waitForFunction(()=>!document.getElementById("heading").textContent.includes("000°"));
+  await page.mouse.up();
+  await page.locator("#walk").click();
+  await page.waitForFunction(()=>document.getElementById("altitude").textContent==="1.65 m");
+  assert.equal(await page.locator("#lift").isVisible(),false);
   assert.deepEqual(errors,[],"Browser errors or broken assets");
   console.log("Mobile Pages smoke test passed: styled home, studio renderer, 8,922-point sample, contours and walk controls.");
 }finally{
