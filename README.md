@@ -1,15 +1,15 @@
 <!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 <div align="center">
 
-# Gaussian-Splat-Lite
+# Permaculture Terrain Explorer
 
 [![npm version](https://img.shields.io/npm/v/gaussian-splat-lite)](https://www.npmjs.com/package/gaussian-splat-lite)
 [![Upstream CI](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml/badge.svg)](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**Three.js Gaussian Splatting · WebGPU · Streaming**
+**Explore, analyze and design regenerative landscapes in 3D.**
 
-High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **WebGPU**/**WebGL2**. Supports PLY, SPZ, SOG, and RAD files, with streaming LOD for RAD, SOG, and LCC2 scenes.
+Built on the original Gaussian Splat Lite high-performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **WebGPU**/**WebGL2**. Supports PLY, SPZ, SOG, and RAD files, with streaming LOD for RAD, SOG, and LCC2 scenes.
 
 <div align="center">
 
@@ -19,11 +19,11 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 </div>
 
-<p align="center">Original renderer by William Liu and upstream contributors · Independent landscape design extensions in this fork.</p>
+<p align="center">Permaculture Terrain Explorer is an independent fork project. Original Gaussian Splat Lite renderer by William Liu and upstream contributors.</p>
 
 </div>
 
-## Digital Twin Studio (fork extension)
+## Digital Twin Studio — landscape design workspace
 
 Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The primary demo link above points to this fork’s GitHub Pages root. Pages requires the compiled Vite/WASM site; set Settings → Pages → Source to GitHub Actions and use the `Deploy GitHub Pages` workflow. See the [deployment guide](docs/DigitalTwinStudio.md#github-pages-deployment). The [upstream demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) remains available separately and does not include this fork extension.
 
@@ -32,7 +32,7 @@ The studio combines classified Gaussian captures, local classified LAS point clo
 
 ## Development roadmap
 
-**Mission:** Build a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Begin with the best available lawful elevation and imagery sources, explore a property in first person, register photorealistic captures to a stable metric frame, design and analyze the landscape, and preserve reusable knowledge across projects.
+**Mission:** Permaculture Terrain Explorer is a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Our goal is to begin with the best available lawful elevation and imagery sources, explore a property in first person, register photorealistic captures to a stable metric frame, design and analyze the landscape, and preserve reusable knowledge across projects.
 
 **Status baseline — December 13, 2026.** This roadmap covers the Aggredicus fork, not the upstream renderer's release plan. The [live Pages deployment](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769387) passed native studio tests, production route/asset checks, the mobile Chromium smoke test and publication. The [separate package-release CI](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769383) still has failing Node release-check jobs; Rust jobs passed. User acceptance on Android demonstrated the Studio in WebGPU, and the user reported successful URL loading of the classified Gaussian example. These results establish a working prototype, not survey accuracy or production readiness.
 
@@ -304,6 +304,6 @@ Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party lice
 
 **[Licensing, attribution and data-use policy](docs/LicensingCompliance.md)** — mandatory contributor review, source and distribution notices, asset provenance, separate format terms, and commercial-release safeguards. Commercial use of the Apache-licensed code is permitted subject to its terms; this is not blanket clearance for all bundled assets, formats or current deployments. The initial compliance register remains open, including LCC2 and inherited demonstration asset rights. See the P0 roadmap before commercial distribution.
 
-### Terrain Explorer
+### First-person Explorer
 
 [Walk or fly through terrain](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer is included in the successful Pages deployment; see the roadmap above for outstanding real-data acceptance.

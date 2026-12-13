@@ -1,4 +1,4 @@
-# Digital Twin Studio (experimental fork extension)
+# Digital Twin Studio — Permaculture Terrain Explorer
 
 ## GitHub Pages deployment
 
