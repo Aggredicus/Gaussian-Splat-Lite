@@ -1,3 +1,4 @@
+// Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes.
 import path from "node:path";
 import { defineConfig } from "vite";
 import arraybuffer from "vite-plugin-arraybuffer";
