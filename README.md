@@ -66,6 +66,7 @@ The following priorities are proposed sequencing, not delivery dates. Preserve e
 | --- | --- | --- |
 | **P0 — Real property pilot** | [ ] Select one authorized Grand Rapids-area site or public test area; verify best published LiDAR/DEM and aerial imagery, source rights, acquisition date, CRS, vertical datum and units. Run the actual PDAL workflow. Validate remote DEM, texture placement, phone dual-stick navigation, LAS/ground import, terrain analysis and archive round-trip. | One reproducible, geographically registered property with source manifest, original and proposed layers, independent checkpoints and documented mobile acceptance. |
 | **P0 — Reliability and CI/CD** | [ ] Diagnose and resolve full Node release-check failures without weakening tests. Add real-data or redistributable fixtures, mobile input and archive tests, failure recovery, performance budgets and reproducible deployment checks. | Pages and full release CI green; repeatable acceptance report pinned to a commit; no silent loss of original data. |
+| **P0 — Licensing and commercial readiness** | [ ] Complete the [licensing compliance register](docs/LicensingCompliance.md): modification notices, distributed license texts, dependency/SBOM audit, format and asset clearance, geographic attribution, private client handling and appropriate commercial hosting. | Documented rights and attribution review for the actual release artifact; unresolved restricted components or data excluded or affected release withheld; compliance checks integrated with CI. |
 | **P1 — Seamless geographic exploration** | [ ] Address/parcel selection, automatically rank published surveys by coverage, quality, density, accuracy and date; cache property crops; add verified 1 m DEM and licensed orthophoto acquisition, tiled terrain/point-cloud streaming, larger irregular property boundaries and a common Explorer/Studio coordinate frame. | Walk or fly from neighborhood scale into the selected property and open its design workspace without losing registration; source credits remain visible. |
 | **P1 — Git-backed spatial projects** | [ ] Searchable library with presaved asset URLs, versioned manifests, immutable content hashes, revisions and restore; authenticated GitHub project save through a narrowly scoped service, private client storage and large-asset handling. | Reopen a project by stable revision, compare revisions and restore a prior design; no credentials or private captures in public Pages/Git. |
 | **P2 — Reconstruction and scene editing** | [ ] Connect and validate the existing experimental loopback reconstruction worker with authorized ground/drone captures, COLMAP and Splatfacto; expose progress, cancellation and versioned checkpoints; register updates while retaining design geometry. Add above-ground collision and object geometry editing, not just SDF appearance masks. | Reconstruct an actual permitted capture set on supported GPU hardware, inspect alignment residuals and independent checkpoints, switch model versions without moving proposed landscape layers. Live incremental optimization is a later performance target. |
@@ -74,6 +75,8 @@ The following priorities are proposed sequencing, not delivery dates. Preserve e
 | **P3 — Integration and expansion** | [ ] Exchange versioned layers with 3D Terrain Analysis, and expand beyond Kent County using the existing registry. | Verified interchange round-trip, stable coordinate/asset contracts, repeatable acquisition and acceptance for an additional region. |
 
 ### Current sprint backlog
+
+- [ ] Remediate existing public distribution licensing gaps promptly and complete the [commercial readiness checklist](docs/LicensingCompliance.md#6-initial-audit-and-remediation-register).
 
 - [ ] Acquire and prepare one real test property's highest suitable **published** native LiDAR, retaining original metadata. Check Kent County QL1 release status before preferring it over the documented QL2 baseline.
 - [ ] Import that property's terrain and classified points; verify extent, orientation, elevation, alignment and original/proposed separation.
@@ -299,6 +302,8 @@ Gaussian Splat Lite uses [Spark](https://github.com/sparkjsdev/spark) and [Super
 ## License
 
 Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](THIRD_PARTY_LICENSES.md) for attribution.
+
+**[Licensing, attribution and data-use policy](docs/LicensingCompliance.md)** — mandatory contributor review, source and distribution notices, asset provenance, separate format terms, and commercial-release safeguards. Commercial use of the Apache-licensed code is permitted subject to its terms; this is not blanket clearance for all bundled assets, formats or current deployments. The initial compliance register remains open, including LCC2 and inherited demonstration asset rights. See the P0 roadmap before commercial distribution.
 
 ### Terrain Explorer
 
