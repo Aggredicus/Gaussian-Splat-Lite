@@ -48,6 +48,11 @@ jobs:
         env:
           GSL_SITE_BASE: /${{ github.event.repository.name }}/
           GSL_PLAYWRIGHT_ROOT: ${{ runner.temp }}/gsl-browser
+      - name: Validate packaged licensing evidence
+        run: node scripts/check-compliance-artifact.js
+      - name: Require reviewed rights before public publication
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/check-release-rights.js
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
