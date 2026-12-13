@@ -4,7 +4,7 @@ import { resolve, sep } from "node:path";
 
 const root=resolve("site-dist");
 const base=process.env.GSL_SITE_BASE||"/";
-const routes=["","studio/","converter/","examples/","examples/examples/basic-viewer/","examples/examples/blind-data/"];
+const routes=["","studio/","explorer/","converter/","examples/","examples/examples/basic-viewer/","examples/examples/blind-data/"];
 assert.ok(base.startsWith("/")&&base.endsWith("/"),"Invalid public base");
 for(const route of routes){
   const file=resolve(root,route,"index.html");
