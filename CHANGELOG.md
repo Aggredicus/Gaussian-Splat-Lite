@@ -1,3 +1,4 @@
+<!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 # Changelog
 
 All notable changes to this project will be documented in this file.
