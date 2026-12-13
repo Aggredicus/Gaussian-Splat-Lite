@@ -13,7 +13,7 @@ Built on the original Gaussian Splat Lite high-performance 3D Gaussian Splatting
 
 <div align="center">
 
-**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Design Studio](https://aggredicus.github.io/Gaussian-Splat-Lite/studio/) · [Walk & Fly](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/)**
+**[Demo (publication pending)](https://aggredicus.github.io/Permaculture-Terrain-Explorer/) · [Design Studio](https://aggredicus.github.io/Permaculture-Terrain-Explorer/studio/) · [Walk & Fly](https://aggredicus.github.io/Permaculture-Terrain-Explorer/explorer/)**
 
 [Large Scenes Converter (upstream)](https://gaussian-splat-lite.vercel.app/converter/)
 
@@ -25,7 +25,7 @@ Built on the original Gaussian Splat Lite high-performance 3D Gaussian Splatting
 
 ## Digital Twin Studio — landscape design workspace
 
-Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The primary demo link above points to this fork’s GitHub Pages root. Pages requires the compiled Vite/WASM site; set Settings → Pages → Source to GitHub Actions and use the `Deploy GitHub Pages` workflow. See the [deployment guide](docs/DigitalTwinStudio.md#github-pages-deployment). The [upstream demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) remains available separately and does not include this fork extension.
+Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The primary demo link above points to the renamed project’s GitHub Pages root. Publication at the new address is pending successful deployment and rights clearance. Pages requires the compiled Vite/WASM site; set Settings → Pages → Source to GitHub Actions and use the `Deploy GitHub Pages` workflow. See the [deployment guide](docs/DigitalTwinStudio.md#github-pages-deployment). The [upstream demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) remains available separately and does not include this fork extension.
 
 The studio combines classified Gaussian captures, local classified LAS point clouds, editable LiDAR-derived terrain, contours and drainage screening, estimated cut/fill, and manual landmark alignment. Start with **Explore sample property** to explore without downloading any survey. For real sites, see the [LiDAR acquisition and local preparation guide](docs/LidarAcquisition.md) and [regional/national source catalog](lidar/sources.json). Synthetic mobile browser and user WebGPU acceptance have succeeded; real-property PDAL, alignment and archive acceptance remain required.
 
@@ -34,7 +34,7 @@ The studio combines classified Gaussian captures, local classified LAS point clo
 
 **Mission:** Permaculture Terrain Explorer is a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Our goal is to combine the best available lawful elevation and imagery sources with first-person exploration, geographically registered captures, landscape design and reusable project knowledge.
 
-**Status baseline — December 13, 2026.** This roadmap covers the Aggredicus fork, not the upstream renderer's release plan. The [live Pages deployment](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769387) passed native studio tests, production route/asset checks, the mobile Chromium smoke test and publication. The [separate package-release CI](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769383) still has failing Node release-check jobs; Rust jobs passed. User acceptance on Android demonstrated the Studio in WebGPU, and the user reported successful URL loading of the classified Gaussian example. These results establish a working prototype, not survey accuracy or production readiness.
+**Status baseline — December 13, 2026.** This roadmap covers the Aggredicus fork, not the upstream renderer's release plan. The [live Pages deployment](https://github.com/Aggredicus/Permaculture-Terrain-Explorer/actions/runs/49086769387) passed native studio tests, production route/asset checks, the mobile Chromium smoke test and publication. The [separate package-release CI](https://github.com/Aggredicus/Permaculture-Terrain-Explorer/actions/runs/49086769383) still has failing Node release-check jobs; Rust jobs passed. User acceptance on Android demonstrated the Studio in WebGPU, and the user reported successful URL loading of the classified Gaussian example. These results establish a working prototype, not survey accuracy or production readiness.
 
 ### Achieved objectives
 
@@ -52,7 +52,7 @@ Legend: **[x]** = implemented and merged at the stated scope; **[ ]** = outstand
 | Terrain analysis | [x] | Mobile screenshots show contours, slope and contributing-area heatmaps and drainage tracing. D8/catchment logic tested against synthetic fixtures; not a rainfall or flood simulation. |
 | Manual Gaussian-to-LiDAR alignment | [x] | Paired-landmark scale/yaw/XYZ fit and residual reporting tested mathematically. Independent real-world checkpoints still required. |
 | Local project and layer export | [x] | Versioned project ZIP, JSON, LAS, OBJ, screenshot and capture export implemented. End-to-end save/reopen and large-file acceptance pending. |
-| Terrain Explorer | [x] | [Explorer](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) deployed after mobile browser smoke test, with dual-stick walk/drone controls, synthetic terrain, DEM loader, local ground-grid and authorized aerial-texture import. Actual remote DEM and physical-device multitouch acceptance pending. |
+| Terrain Explorer | [x] | [Explorer](https://aggredicus.github.io/Permaculture-Terrain-Explorer/explorer/) deployed after mobile browser smoke test, with dual-stick walk/drone controls, synthetic terrain, DEM loader, local ground-grid and authorized aerial-texture import. Actual remote DEM and physical-device multitouch acceptance pending. |
 | Automated Pages delivery | [x] | Compiled WASM/Vite artifact, seven route checks and mobile Chromium smoke gate passed. Full package-release CI is not yet green. |
 
 ### Remaining roadmap — priority and exit criteria
@@ -308,4 +308,4 @@ Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party lice
 
 ### First-person Explorer
 
-[Walk or fly through terrain](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer is included in the successful Pages deployment; see the roadmap above for outstanding real-data acceptance.
+[Walk or fly through terrain](https://aggredicus.github.io/Permaculture-Terrain-Explorer/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer is included in the successful Pages deployment; see the roadmap above for outstanding real-data acceptance.
