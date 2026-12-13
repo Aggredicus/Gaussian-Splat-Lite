@@ -12,7 +12,9 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 <div align="center">
 
-**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Large Scenes Converter](https://gaussian-splat-lite.vercel.app/converter/)**
+**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Digital Twin Studio](https://aggredicus.github.io/Gaussian-Splat-Lite/studio/) · [Terrain Explorer](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/)**
+
+[Large Scenes Converter (upstream)](https://gaussian-splat-lite.vercel.app/converter/)
 
 </div>
 
@@ -28,7 +30,67 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 Run `npm run dev` after building WASM and open `/studio/` to explore an experimental local-first site editor. See [Digital Twin Studio](docs/DigitalTwinStudio.md) for supported workflows and limitations. The primary demo link above points to this fork’s GitHub Pages root. Pages requires the compiled Vite/WASM site; set Settings → Pages → Source to GitHub Actions and use the `Deploy GitHub Pages` workflow. See the [deployment guide](docs/DigitalTwinStudio.md#github-pages-deployment). The [upstream demo](https://gaussian-splat-lite.vercel.app/examples/#basic-viewer) remains available separately and does not include this fork extension.
 
-The studio combines classified Gaussian captures, local classified LAS point clouds, editable LiDAR-derived terrain, contours and drainage screening, estimated cut/fill, and manual landmark alignment. Start with **Load synthetic LiDAR test site** to explore without downloading any survey. For real sites, see the [LiDAR acquisition and local preparation guide](docs/LidarAcquisition.md) and [regional/national source catalog](lidar/sources.json). Browser, PDAL and GPU acceptance tests remain required.
+The studio combines classified Gaussian captures, local classified LAS point clouds, editable LiDAR-derived terrain, contours and drainage screening, estimated cut/fill, and manual landmark alignment. Start with **Explore sample property** to explore without downloading any survey. For real sites, see the [LiDAR acquisition and local preparation guide](docs/LidarAcquisition.md) and [regional/national source catalog](lidar/sources.json). Synthetic mobile browser and user WebGPU acceptance have succeeded; real-property PDAL, alignment and archive acceptance remain required.
+
+
+## Development roadmap
+
+**Mission:** Build a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Begin with the best available lawful elevation and imagery sources, explore a property in first person, register photorealistic captures to a stable metric frame, design and analyze the landscape, and preserve reusable knowledge across projects.
+
+**Status baseline — December 13, 2026.** This roadmap covers the Aggredicus fork, not the upstream renderer's release plan. The [live Pages deployment](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769387) passed native studio tests, production route/asset checks, the mobile Chromium smoke test and publication. The [separate package-release CI](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769383) still has failing Node release-check jobs; Rust jobs passed. User acceptance on Android demonstrated the Studio in WebGPU, and the user reported successful URL loading of the classified Gaussian example. These results establish a working prototype, not survey accuracy or production readiness.
+
+### Achieved objectives
+
+Legend: **[x]** = implemented and merged at the stated scope; **[ ]** = outstanding work or acceptance criterion. The evidence column distinguishes real user testing, automated fixtures and implementation-only work.
+
+| Objective | Status | Evidence / remaining boundary |
+| --- | --- | --- |
+| Gaussian viewer with local files and remote model URLs | [x] | User successfully loaded the classified SOG scene by URL. |
+| Semantic object and part IDs | [x] | User observed classified IDs; annotation, tint, hide and CSV export are implemented. Full edit/export round-trip still needs acceptance. Not automatic recognition. |
+| Local-first Digital Twin Studio | [x] | Responsive six-workspace UI, orbit/walk navigation and viewport rendered on the user's phone. |
+| Landscape design and sculpting | [x] | User screenshots show freehand paths, markers and modified terrain. Rotatable grid, snapping and undo are implemented; not direct Gaussian geometry deformation. |
+| LiDAR source registry and acquisition utilities | [x] | [23 discovery sources](lidar/sources.json), Kent County subset and local PDAL preparation commands documented. Actual property acquisition remains outstanding. |
+| Classified point clouds and metric ground baseline | [x] | Synthetic LAS rendered on mobile; native-detail uncompressed LAS import and separate original/proposed terrain implemented. Real survey import and alignment remain to be validated. |
+| Adjustable property terrain and earthworks | [x] | 10–200 m square grids, cut/fill and reset implemented; known-volume regression fixtures passed. Real quantities remain unverified. |
+| Terrain analysis | [x] | Mobile screenshots show contours, slope and contributing-area heatmaps and drainage tracing. D8/catchment logic tested against synthetic fixtures; not a rainfall or flood simulation. |
+| Manual Gaussian-to-LiDAR alignment | [x] | Paired-landmark scale/yaw/XYZ fit and residual reporting tested mathematically. Independent real-world checkpoints still required. |
+| Local project and layer export | [x] | Versioned project ZIP, JSON, LAS, OBJ, screenshot and capture export implemented. End-to-end save/reopen and large-file acceptance pending. |
+| Terrain Explorer | [x] | [Explorer](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) deployed after mobile browser smoke test, with dual-stick walk/drone controls, synthetic terrain, DEM loader, local ground-grid and authorized aerial-texture import. Actual remote DEM and physical-device multitouch acceptance pending. |
+| Automated Pages delivery | [x] | Compiled WASM/Vite artifact, seven route checks and mobile Chromium smoke gate passed. Full package-release CI is not yet green. |
+
+### Remaining roadmap — priority and exit criteria
+
+The following priorities are proposed sequencing, not delivery dates. Preserve existing capabilities while moving from synthetic fixtures to verified real data. P0 is the current project-management focus; later phases can overlap only when their prerequisites are satisfied.
+
+| Priority / workstream | Outstanding objectives | Exit criteria |
+| --- | --- | --- |
+| **P0 — Real property pilot** | [ ] Select one authorized Grand Rapids-area site or public test area; verify best published LiDAR/DEM and aerial imagery, source rights, acquisition date, CRS, vertical datum and units. Run the actual PDAL workflow. Validate remote DEM, texture placement, phone dual-stick navigation, LAS/ground import, terrain analysis and archive round-trip. | One reproducible, geographically registered property with source manifest, original and proposed layers, independent checkpoints and documented mobile acceptance. |
+| **P0 — Reliability and CI/CD** | [ ] Diagnose and resolve full Node release-check failures without weakening tests. Add real-data or redistributable fixtures, mobile input and archive tests, failure recovery, performance budgets and reproducible deployment checks. | Pages and full release CI green; repeatable acceptance report pinned to a commit; no silent loss of original data. |
+| **P1 — Seamless geographic exploration** | [ ] Address/parcel selection, automatically rank published surveys by coverage, quality, density, accuracy and date; cache property crops; add verified 1 m DEM and licensed orthophoto acquisition, tiled terrain/point-cloud streaming, larger irregular property boundaries and a common Explorer/Studio coordinate frame. | Walk or fly from neighborhood scale into the selected property and open its design workspace without losing registration; source credits remain visible. |
+| **P1 — Git-backed spatial projects** | [ ] Searchable library with presaved asset URLs, versioned manifests, immutable content hashes, revisions and restore; authenticated GitHub project save through a narrowly scoped service, private client storage and large-asset handling. | Reopen a project by stable revision, compare revisions and restore a prior design; no credentials or private captures in public Pages/Git. |
+| **P2 — Reconstruction and scene editing** | [ ] Connect and validate the existing experimental loopback reconstruction worker with authorized ground/drone captures, COLMAP and Splatfacto; expose progress, cancellation and versioned checkpoints; register updates while retaining design geometry. Add above-ground collision and object geometry editing, not just SDF appearance masks. | Reconstruct an actual permitted capture set on supported GPU hardware, inspect alignment residuals and independent checkpoints, switch model versions without moving proposed landscape layers. Live incremental optimization is a later performance target. |
+| **P2 — Landscape engineering and ecology** | [ ] Improve terrain hydrology with flat/depression handling, off-site catchments, rainfall/infiltration inputs and validation; add measurements, vegetation/shade analysis, reusable plant and earthwork designs, and design comparison. | Documented error bounds and test datasets; distinguish measured observations, modeled outcomes and proposed designs. No unsupported construction or flood claims. |
+| **P3 — Living ontology and continuous knowledge integration** | [ ] Stable semantic classes and relationships, evidence/confidence/provenance, cross-project corrections, reviewed rule proposals, benchmark fixtures and regression tests derived from approved observations. | A corrected classification or measured design outcome produces a versioned, reviewable knowledge/test proposal; CI evaluates it without silently learning from private client data. |
+| **P3 — Integration and expansion** | [ ] Exchange versioned layers with 3D Terrain Analysis, integrate approved project/knowledge workflows with ConsciOS, expand beyond Kent County using the existing registry. | Verified interchange round-trip, stable coordinate/asset contracts, repeatable acquisition and acceptance for an additional region. |
+
+### Current sprint backlog
+
+- [ ] Acquire and prepare one real test property's highest suitable **published** native LiDAR, retaining original metadata. Check Kent County QL1 release status before preferring it over the documented QL2 baseline.
+- [ ] Import that property's terrain and classified points; verify extent, orientation, elevation, alignment and original/proposed separation.
+- [ ] Test Explorer's live open DEM, licensed aerial texture, two physical touch sticks and walking/drone transitions; record screenshots and device/backend.
+- [ ] Complete save/reopen, layer export and real alignment checkpoints; record cut/fill and drainage results as estimates with provenance.
+- [ ] Restore full release CI and add a reusable, legally redistributable acceptance fixture; preserve the successful Pages browser gate.
+
+### Continuous delivery and learning contract
+
+1. Work in focused review branches and keep regression tests, data provenance and schema compatibility alongside changes.
+2. Promote only compiled, tested artifacts; retain the last successful deployment when a quality gate fails. Require explicit approval for risky changes or publication of real client data.
+3. Record the commit, fixture/source version, device and renderer, observed results, outstanding defects and relevant evidence for each acceptance run.
+4. Keep original captures and measurements immutable. Store private client assets separately from the public software, using authorized references, access controls and checksums.
+5. Feed reviewed, permissioned observations into the ontology as proposed knowledge changes and regression tests. Do not equate an unverified prediction or a synthetic fixture with real-world evidence.
+
+See [Studio guide](docs/DigitalTwinStudio.md), [LiDAR preparation](docs/LidarAcquisition.md), [Explorer guide](docs/TerrainExplorer.md) and [Contributing](CONTRIBUTING.md) for detailed workflow and acceptance instructions.
+
 
 ## Features
 
@@ -240,4 +302,4 @@ Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party lice
 
 ### Terrain Explorer
 
-[Walk or fly through terrain](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer link requires the new Pages build.
+[Walk or fly through terrain](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/) using two touch sticks, regional open DEMs or verified local Studio ground grids. See the [Explorer guide](docs/TerrainExplorer.md) for controls, data attribution, imagery rights and limitations. The Explorer is included in the successful Pages deployment; see the roadmap above for outstanding real-data acceptance.
