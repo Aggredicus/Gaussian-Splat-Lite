@@ -3,7 +3,7 @@ import { validateTerrain } from "../studio/ground-grid.js";
 import { advance, decodeElevation, sampleTiles, stickVector, terrainHeight, tilePlan } from "./navigation.js";
 
 const $ = id => document.getElementById(id);
-const say = message => { $("status").textContent = message; };
+const say = message => { $("status").textContent = message; $("panelStatus").textContent = message; };
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xa9cddd);
 scene.fog = new THREE.FogExp2(0xa9cddd, .0011);
@@ -103,7 +103,7 @@ function applyGrid(next){
   reset();say(grid.source+" · "+grid.size+" m square");
 }
 function synthetic(){
-  request?.abort();generation++;
+  request?.abort();generation++;$("load").disabled=false;
   const size=800,segments=96,heights=[];
   for(let r=0;r<=segments;r++)for(let c=0;c<=segments;c++){
     const x=(c/segments-.5)*size,z=(r/segments-.5)*size;
@@ -172,6 +172,7 @@ $("textureFile").onchange=async()=>{
   try{
     if(!$("rights").checked)throw new Error("Confirm rights and matching terrain extent first.");
     if(file.size>30*1024*1024)throw new Error("Texture exceeds 30 MiB.");
+    if(!mesh)throw new Error("Load terrain first.");
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPEG, PNG or WebP image.");
     const url=URL.createObjectURL(file);
     try{
