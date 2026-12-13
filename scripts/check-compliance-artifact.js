@@ -11,9 +11,9 @@ const html=readFileSync(resolve(dir,"index.html"),"utf8");
 assert.match(html,/William Liu/);
 assert.match(html,/Data Organization Format originated from XGRIDS/);
 for(const m of html.matchAll(/href="\.\/([^"]+)"/g))assert.ok(existsSync(resolve(dir,m[1])),"Broken credits link: "+m[1]);
-for(const path of ["index.html","studio/index.html","explorer/index.html","examples/index.html"]){
+for(const path of ["index.html","studio/index.html","explorer/index.html","examples/index.html","converter/index.html","examples/examples/basic-viewer/index.html","examples/examples/blind-data/index.html"]){
   const body=readFileSync(resolve(root,path),"utf8");
-  assert.match(body,/href="(?:\.\/|\.\.\/)licenses\/"/,"Missing credits link: "+path);
+  assert.match(body,/href="(?:\.\/|(?:\.\.\/)+)licenses\/"/,"Missing credits link: "+path);
 }
 const inv=readJson(resolve(dir,"dependency-inventory.json"));
 for(const name of ["three","fflate","@jspm/core"])assert.ok(inv.packages.some(p=>p.name===name&&p.installed&&p.noticeFiles.length),"Missing notice evidence: "+name);
