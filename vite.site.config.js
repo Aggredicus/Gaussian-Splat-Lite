@@ -33,6 +33,7 @@ export default defineConfig({
         "index.html",
         "converter/index.html",
         "studio/index.html",
+        "explorer/index.html",
         "examples/index.html",
         ...examples.map(({ id }) => `examples/examples/${id}/index.html`),
       ],
