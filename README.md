@@ -1,3 +1,4 @@
+<!-- Modified by contributors to the Aggredicus fork; original upstream attribution retained. See the repository history for changes. -->
 <div align="center">
 
 # Gaussian-Splat-Lite
