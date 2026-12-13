@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { releaseBlockers, requiredRightsItems } from "../scripts/release-rights.js";
+const wrap=items=>({schema:"gsl-release-rights",version:1,items});
+const cleared=()=>requiredRightsItems.map(id=>({id,status:"approved",reviewer:"Test reviewer",reviewDate:"2026-12-13",evidenceRef:"test-only",reviewedRef:"test-only",scope:"fixture only"}));
+test("pending rights block release",()=>assert.equal(releaseBlockers(wrap(requiredRightsItems.map(id=>({id,status:"pending"})))).length,4));
+test("missing and duplicate entries block release",()=>{assert.ok(releaseBlockers(wrap([])).length);const entries=cleared();assert.ok(releaseBlockers(wrap([...entries,entries[0]])).length);});
+test("status alone is insufficient",()=>assert.ok(releaseBlockers(wrap(requiredRightsItems.map(id=>({id,status:"approved"})))).length));
+test("documented dispositions pass structural checks",()=>{const entries=cleared();entries[0].status="excluded";assert.deepEqual(releaseBlockers(wrap(entries)),[]);});
+test("invalid register blocks release",()=>assert.ok(releaseBlockers(null).length));
