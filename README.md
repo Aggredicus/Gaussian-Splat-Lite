@@ -3,7 +3,7 @@
 
 # Permaculture Terrain Explorer
 
-[![npm version](https://img.shields.io/npm/v/gaussian-splat-lite)](https://www.npmjs.com/package/gaussian-splat-lite)
+[![Upstream npm version](https://img.shields.io/npm/v/gaussian-splat-lite)](https://www.npmjs.com/package/gaussian-splat-lite)
 [![Upstream CI](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml/badge.svg)](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -13,7 +13,7 @@ Built on the original Gaussian Splat Lite high-performance 3D Gaussian Splatting
 
 <div align="center">
 
-**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Digital Twin Studio](https://aggredicus.github.io/Gaussian-Splat-Lite/studio/) · [Terrain Explorer](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/)**
+**[Try Live Demo](https://aggredicus.github.io/Gaussian-Splat-Lite/) · [Design Studio](https://aggredicus.github.io/Gaussian-Splat-Lite/studio/) · [Walk & Fly](https://aggredicus.github.io/Gaussian-Splat-Lite/explorer/)**
 
 [Large Scenes Converter (upstream)](https://gaussian-splat-lite.vercel.app/converter/)
 
@@ -32,7 +32,7 @@ The studio combines classified Gaussian captures, local classified LAS point clo
 
 ## Development roadmap
 
-**Mission:** Permaculture Terrain Explorer is a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Our goal is to begin with the best available lawful elevation and imagery sources, explore a property in first person, register photorealistic captures to a stable metric frame, design and analyze the landscape, and preserve reusable knowledge across projects.
+**Mission:** Permaculture Terrain Explorer is a local-first, evidence-driven spatial design platform for Permaculture Works and other landscape practitioners. Our goal is to combine the best available lawful elevation and imagery sources with first-person exploration, geographically registered captures, landscape design and reusable project knowledge.
 
 **Status baseline — December 13, 2026.** This roadmap covers the Aggredicus fork, not the upstream renderer's release plan. The [live Pages deployment](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769387) passed native studio tests, production route/asset checks, the mobile Chromium smoke test and publication. The [separate package-release CI](https://github.com/Aggredicus/Gaussian-Splat-Lite/actions/runs/49086769383) still has failing Node release-check jobs; Rust jobs passed. User acceptance on Android demonstrated the Studio in WebGPU, and the user reported successful URL loading of the classified Gaussian example. These results establish a working prototype, not survey accuracy or production readiness.
 
@@ -113,6 +113,8 @@ npm install gaussian-splat-lite three
 Requires Three.js `>=0.187.0`.
 
 ## Quick start
+
+The following SDK examples use the existing upstream package name; the landscape application is Permaculture Terrain Explorer.
 
 `SplatMesh` is a scene object. Add one `GaussianSplatRenderer` to display all visible Splat models in the scene.
 
@@ -294,7 +296,7 @@ See [Contributing](CONTRIBUTING.md#validation) for validation commands. `npm run
 
 ## Acknowledgements
 
-Gaussian Splat Lite uses [Spark](https://github.com/sparkjsdev/spark) and [SuperSplat](https://github.com/playcanvas/supersplat) as reference implementations.
+The upstream Gaussian Splat Lite renderer uses [Spark](https://github.com/sparkjsdev/spark) and [SuperSplat](https://github.com/playcanvas/supersplat) as reference implementations.
 
 ## License
 
