@@ -11,7 +11,7 @@
 
 ## Licensing, attribution and data rights
 
-See [Licensing Compliance](../blob/main/docs/LicensingCompliance.md). Complete relevant items and explain any N/A below. Do not mark unresolved issues as compliant.
+See [Licensing Compliance](https://github.com/Aggredicus/Gaussian-Splat-Lite/blob/main/docs/LicensingCompliance.md). Complete relevant items and explain any N/A below. Do not mark unresolved issues as compliant.
 
 - [ ] Original license and applicable copyright/NOTICE/third-party notices preserved; changed upstream files carry prominent modification notices.
 - [ ] New or changed dependencies, codecs, model weights and format implementations have documented versions, compatible terms and applicable notices.
