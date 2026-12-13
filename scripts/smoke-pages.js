@@ -32,7 +32,8 @@ try{
   page.on("pageerror",error=>errors.push(error.message));
   page.on("response",response=>{if(response.url().startsWith(url)&&response.status()>=400)errors.push(response.status()+" "+response.url());});
   assert.equal((await page.goto(url,{waitUntil:"domcontentloaded"})).status(),200);
-  await page.locator(".studio-entry a").waitFor({state:"visible",timeout:20000});
+  await page.getByRole("link", { name: "Open Studio →", exact: true }).waitFor({state:"visible",timeout:20000});
+  await page.getByRole("link", { name: "Explore terrain · Walk or fly →", exact: true }).waitFor({state:"visible",timeout:20000});
   assert.equal(await page.locator(".studio-entry").evaluate(e=>getComputedStyle(e).display),"grid");
   await page.goto(url+"studio/?webgl",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>document.getElementById("boot").hidden,undefined,{timeout:60000}).catch(async error=>{
@@ -73,7 +74,7 @@ try{
   await page.waitForFunction(()=>document.getElementById("altitude").textContent==="1.65 m");
   assert.equal(await page.locator("#lift").isVisible(),false);
   assert.deepEqual(errors,[],"Browser errors or broken assets");
-  console.log("Mobile Pages smoke test passed: styled home, studio renderer, 8,922-point sample, contours and walk controls.");
+  console.log("Mobile Pages smoke test passed: styled home, studio renderer, 8,922-point sample, contours, walk controls and dual-stick Explorer.");
 }finally{
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
