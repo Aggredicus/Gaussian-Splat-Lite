@@ -59,6 +59,15 @@ jobs:
           cargo metadata --locked --manifest-path rust/Cargo.toml --format-version 1 > "$RUNNER_TEMP/gsl-compliance/rust-metadata.json"
       - name: Validate packaged licensing evidence
         run: node scripts/check-compliance-artifact.js
+      - name: Retain review inventories (not application binaries)
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-evidence
+          path: |
+            ${{ runner.temp }}/gsl-compliance/
+            site-dist/licenses/dependency-inventory.json
+            site-dist/licenses/release-evidence.json
+          if-no-files-found: error
       - name: Require reviewed rights before public publication
         if: github.ref == 'refs/heads/main'
         run: node scripts/check-release-rights.js
