@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
@@ -30,6 +32,8 @@ jobs:
         with:
           path: ~/.cache/gaussian-splat-lite
           key: pages-wasm-${{ runner.os }}-${{ hashFiles('rust/build_wasm.js', 'rust/Cargo.lock', 'c/build_wasm.js', 'c/**/CMakeLists.txt') }}
+      - name: Verify upstream modification notices
+        run: node scripts/check-upstream-notices.js
       - run: npm ci
       - run: node --test test/studio-*.test.js
       - run: npm run build:wasm
@@ -48,6 +52,11 @@ jobs:
         env:
           GSL_SITE_BASE: /${{ github.event.repository.name }}/
           GSL_PLAYWRIGHT_ROOT: ${{ runner.temp }}/gsl-browser
+      - name: Generate npm SBOM and Rust dependency metadata
+        run: |
+          mkdir -p "$RUNNER_TEMP/gsl-compliance"
+          npm sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/gsl-compliance/npm.cdx.json"
+          cargo metadata --locked --manifest-path rust/Cargo.toml --format-version 1 > "$RUNNER_TEMP/gsl-compliance/rust-metadata.json"
       - name: Validate packaged licensing evidence
         run: node scripts/check-compliance-artifact.js
       - name: Require reviewed rights before public publication
