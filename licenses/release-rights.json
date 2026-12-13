@@ -1,0 +1,34 @@
+{
+  "schema": "gsl-release-rights",
+  "version": 1,
+  "scope": "public site and commercial distribution",
+  "reviewBaseline": "0a4bbe3dd59d1b2478bb18b4ba4269849d2ccd07",
+  "items": [
+    {
+      "id": "lcc2",
+      "status": "pending",
+      "scope": "Inherited LCC2 format code in compiled viewer",
+      "source": "https://github.com/xgrids/LCC2Whitepaper",
+      "required": "Document applicable clearance and all recipient terms, or verifiably exclude implementation."
+    },
+    {
+      "id": "junkshop",
+      "status": "pending",
+      "scope": "examples/JunkShop-SH3.sog and related previews",
+      "source": "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+      "required": "Verify independent asset rights or replace/remove all distributed copies."
+    },
+    {
+      "id": "dependencies",
+      "status": "pending",
+      "scope": "Shipped JavaScript, WASM, C runtime and native components",
+      "required": "Review exact built dependency and notice coverage; inventory alone is insufficient."
+    },
+    {
+      "id": "other-assets",
+      "status": "pending",
+      "scope": "Inherited graphics, examples and source-specific data rights",
+      "required": "Complete asset and attribution audit for candidate artifact."
+    }
+  ]
+}
