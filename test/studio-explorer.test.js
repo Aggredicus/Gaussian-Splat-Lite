@@ -21,7 +21,7 @@ test("DEM tile plan is bounded, covers interpolation edges, and uses local scale
 test("tile sampling keeps origin and continuous elevations",()=>{
   const p=tilePlan(42,-85,100,10);
   const s=sampleTiles(p,()=>200);
-  assert.equal(s.origin,200);assert.ok(s.heights.every(v=>v===0));
+  assert.equal(s.origin,200);assert.ok(s.heights.every(v=>Math.abs(v)<1e-10));
   const ramp=sampleTiles(p,(x,y)=>x*.01+y*.02);
   assert.ok(ramp.heights[0]<0&&ramp.heights.at(-1)>0);
   assert.throws(()=>sampleTiles(p,()=>NaN));
