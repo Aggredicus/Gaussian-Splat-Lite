@@ -4,7 +4,7 @@
 # Gaussian-Splat-Lite
 
 [![npm version](https://img.shields.io/npm/v/gaussian-splat-lite)](https://www.npmjs.com/package/gaussian-splat-lite)
-[![CI](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml/badge.svg)](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml)
+[![Upstream CI](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml/badge.svg)](https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **Three.js Gaussian Splatting · WebGPU · Streaming**
@@ -19,11 +19,7 @@ High performance 3D Gaussian Splatting (3DGS) renderer for **Three.js** with **W
 
 </div>
 
-<p align="center">
-  <a href="https://aggredicus.github.io/Gaussian-Splat-Lite/">
-    <img src="./.github/assets/default-demo.gif" alt="Gaussian Splat Lite — default example with a seamless 90-degree camera orbit" width="800">
-  </a>
-</p>
+<p align="center">Original renderer by William Liu and upstream contributors · Independent landscape design extensions in this fork.</p>
 
 </div>
 
@@ -301,6 +297,8 @@ See [Contributing](CONTRIBUTING.md#validation) for validation commands. `npm run
 Gaussian Splat Lite uses [Spark](https://github.com/sparkjsdev/spark) and [SuperSplat](https://github.com/playcanvas/supersplat) as reference implementations.
 
 ## License
+
+The fork is preparing a more complete public distribution with local license copies, a dedicated credits page and recorded release-rights review. Existing demo-model rights, LCC2 conditions and the complete bundled dependency audit are unresolved; do not interpret availability of an earlier demo as clearance for a new public or commercial release. The candidate release gate intentionally withholds publication until reviewed dispositions are recorded.
 
 Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](THIRD_PARTY_LICENSES.md) for attribution.
 
